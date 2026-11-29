@@ -8,6 +8,7 @@ ordinals.
 | Part | Where it is | From | Licence |
 | --- | --- | --- | --- |
 | Windows API headers (`windows.h`, `windowsx.h`, `commdlg.h`, `mmsystem.h`, `winsock.h`, ...) | `i8086-msdos/include/` | clang-dos/win16-sdk, written from the published API | AGPL-3.0-only (`LICENSE`) |
+| Display driver headers (`gdidefs.h`, `dibeng.h`) | `i8086-msdos/include/` | clang-dos/win16-sdk, written from the DDK documentation | Apache-2.0 WITH LLVM-exception (`LICENSE-Apache-2.0-WITH-LLVM-exception.txt`), the licence of LLVM |
 | Import lists | `i8086-msdos/lib/win16/windows*.lnk`, `dibeng.lnk` | clang-dos/win16-sdk, generated from Wine's `.spec` files (names and ordinals) and, for 1.x to 3.0, from the names and ordinals in those SDKs' import libraries; `dibeng.lnk` from the names and ordinals DIBENG.DLL exports | AGPL-3.0-only (`LICENSE`) |
 | Config files, checkers | `bin/win*.cfg`, `share/clang-dos/` | clang-dos/win16-sdk | AGPL-3.0-only (`LICENSE`) |
 | C library, start-up code | `i8086-msdos/lib/win16/<model>/libc.a`, `crt0.obj`, `libentry.obj` | picolibc, with clang-dos's DOS and Windows layer | BSD-style (`COPYING.picolibc`) |

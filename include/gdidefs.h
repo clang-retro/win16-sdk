@@ -1,7 +1,7 @@
 /* gdidefs.h: the interface between GDI and a device driver (display or
  * printer) of Windows 3.1, 95, 98 and Me.
  *
- * SPDX-License-Identifier: AGPL-3.0-only
+ * SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
  * Copyright (C) clang-retro contributors.
  *
  * Written for clang-retro from the published documentation of the

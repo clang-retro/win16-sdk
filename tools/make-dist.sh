@@ -37,6 +37,7 @@ cp "$here/tools/ne-check.py" "$here/tools/win16-imports.py" \
 cp "$here/README.md" "$d/share/clang-dos/docs/win16-README.md"
 l=$d/share/licenses/win16-sdk
 cp "$here/LICENSE" "$l/LICENSE"
+cp "$here/LICENSE-Apache-2.0-WITH-LLVM-exception.txt" "$l/"
 cp "$here/NOTICE.md" "$l/NOTICE.md"
 for f in LLVM-LICENSE.TXT COPYING.picolibc; do
   [ -f "$pkg/share/licenses/$f" ] ||

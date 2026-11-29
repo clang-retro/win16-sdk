@@ -1,7 +1,7 @@
 /* dibeng.h: the DIB engine (DIBENG.DLL) of Windows 95, 98 and Me, for
  * display minidrivers.
  *
- * SPDX-License-Identifier: AGPL-3.0-only
+ * SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
  * Copyright (C) clang-retro contributors.
  *
  * Written for clang-retro from the published documentation of the DIB
