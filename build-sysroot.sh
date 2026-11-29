@@ -52,6 +52,7 @@ rm -f "$SYSROOT/lib/win16/vbapi.lib"
 "$BIN/llvm-ar" rcs "$SYSROOT/lib/win16/vbapi.lib" "$WORK/vbapi.obj"
 mkdir -p "$SYSROOT/share/licenses/win16-sdk"
 cp "$here/LICENSE" "$SYSROOT/share/licenses/win16-sdk/LICENSE"
+cp "$here/LICENSE-Apache-2.0-WITH-LLVM-exception.txt" "$SYSROOT/share/licenses/win16-sdk/"
 cp "$here/NOTICE.md" "$SYSROOT/share/licenses/win16-sdk/README.md"
 for m in ${WIN16_MODELS:-small medium compact large}; do
 variants=normal
