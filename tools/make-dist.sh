@@ -11,7 +11,8 @@
 #   i8086-msdos/lib/win16/          the import lists, vbapi.lib and the
 #                                   libraries of every memory model
 #   share/clang-retro/                ne-check.py, win16-imports.py,
-#                                   check-headers.py, docs/win16-README.md
+#                                   check-headers.py, docs/win16-README.md,
+#                                   docs/win16/*.md
 #   share/licenses/win16-sdk/       the licences (see NOTICE.md)
 set -e
 pkg=${1:?usage: make-dist.sh PACKAGE OUTPUT.tar.xz} out=${2:?}
@@ -35,6 +36,9 @@ rm -f "$d/i8086-msdos/lib/win16/vbapi.lib"
 cp "$here/tools/ne-check.py" "$here/tools/win16-imports.py" \
   "$here/tools/check-headers.py" "$d/share/clang-retro/"
 cp "$here/README.md" "$d/share/clang-retro/docs/win16-README.md"
+# The full documentation (README.md is a short summary).
+mkdir -p "$d/share/clang-retro/docs/win16"
+cp "$here"/docs/*.md "$d/share/clang-retro/docs/win16/"
 l=$d/share/licenses/win16-sdk
 cp "$here/LICENSE" "$l/LICENSE"
 cp "$here/LICENSE-Apache-2.0-WITH-LLVM-exception.txt" "$l/"
