@@ -1,6 +1,6 @@
 /* initguid.h: include it before the OLE headers in one source file of a
  * program, so that DEFINE_GUID defines the GUIDs that the headers declare
- * there instead of importing them. Written for clang-retro; AGPL-3.0-only,
+ * there instead of importing them. Written for clang-retro; Apache-2.0 WITH LLVM-exception,
  * see the win16-sdk LICENSE. */
 #ifndef INITGUID
 #define INITGUID

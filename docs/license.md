@@ -2,16 +2,12 @@
 
 Copyright (C) clang-retro contributors.
 
-The clang-retro Win16 SDK is free software under the GNU Affero General Public
-License, version 3 only (`AGPL-3.0-only`); the full text is in
-[LICENSE](../LICENSE). If you distribute a program built with it, or let
-people use a modified version over a network, you must offer the
-program's complete source under the same license.
-
-The display driver headers, `gdidefs.h` and `dibeng.h`, are under the
-Apache License 2.0 with LLVM Exceptions (`Apache-2.0 WITH
-LLVM-exception`), the licence of LLVM. The text is in
-[LICENSE-Apache-2.0-WITH-LLVM-exception.txt](../LICENSE-Apache-2.0-WITH-LLVM-exception.txt).
+The clang-retro Win16 SDK is free software under the Apache License v2.0
+with LLVM Exceptions (`Apache-2.0 WITH LLVM-exception`), the license of
+the LLVM Project. The full text is in [LICENSE](../LICENSE). If you
+compile a program with the SDK and parts of the SDK go into the program,
+the LLVM exception lets you distribute the program without the notices
+that sections 4(a), 4(b) and 4(d) of the license ask for.
 
 The sysroots it builds also hold picolibc and LLVM, each under its own
 license; [NOTICE.md](../NOTICE.md) lists them.

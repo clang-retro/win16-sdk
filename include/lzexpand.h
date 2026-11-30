@@ -1,5 +1,5 @@
 /* lzexpand.h: reading files compressed by COMPRESS.EXE (LZEXPAND.DLL,
- * Windows 3.1). Written for clang-retro from the published API; AGPL-3.0-only, see
+ * Windows 3.1). Written for clang-retro from the published API; Apache-2.0 WITH LLVM-exception, see
  * the win16-sdk LICENSE. */
 #ifndef _LZEXPAND_H
 #define _LZEXPAND_H

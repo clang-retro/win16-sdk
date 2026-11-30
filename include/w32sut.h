@@ -1,6 +1,6 @@
 /* w32sut.h: the Universal Thunk of Win32s, which lets a Win32 program
  * on Windows 3.1 call a 16-bit DLL and the DLL call back into it.
- * Written for clang-retro from the published API; AGPL-3.0-only, see the
+ * Written for clang-retro from the published API; Apache-2.0 WITH LLVM-exception, see the
  * win16-sdk LICENSE.
  *
  * The header serves both halves. The 16-bit DLL defines W32SUT_16 (the

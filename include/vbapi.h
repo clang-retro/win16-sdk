@@ -1,7 +1,7 @@
 /* vbapi.h: the Visual Basic custom control interface (VBX), for custom
  * controls for Visual Basic 1.0, 2.0 and 3.0 and for programs that call
  * the Visual Basic API from a DLL. Written for clang-retro from the
- * published interface; AGPL-3.0-only, see the win16-sdk LICENSE.
+ * published interface; Apache-2.0 WITH LLVM-exception, see the win16-sdk LICENSE.
  *
  * A custom control is a DLL with the extension .VBX. It exports VBINITCC,
  * VBTERMCC and VBGETMODELINFO, and it registers one MODEL for each of its

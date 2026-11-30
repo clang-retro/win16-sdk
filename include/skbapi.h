@@ -1,6 +1,6 @@
 /* skbapi.h: the screen keyboard of Pen Windows (ShowKeyboard in
  * PENWIN.DLL). Written for clang-retro from the published API;
- * AGPL-3.0-only, see the win16-sdk LICENSE. */
+ * Apache-2.0 WITH LLVM-exception, see the win16-sdk LICENSE. */
 #ifndef _INC_SKBAPI
 #define _INC_SKBAPI
 

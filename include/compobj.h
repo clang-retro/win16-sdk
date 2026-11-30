@@ -1,7 +1,7 @@
 /* compobj.h: the OLE 2 component object model for 16-bit Windows
  * (COMPOBJ.DLL): GUIDs, HRESULT and SCODE, interfaces, IUnknown,
  * IClassFactory and IMalloc, and the Co* functions. Written for clang-retro
- * from the published API; AGPL-3.0-only, see the win16-sdk LICENSE.
+ * from the published API; Apache-2.0 WITH LLVM-exception, see the win16-sdk LICENSE.
  *
  * The functions are FAR PASCAL (STDAPI); the methods of an interface are
  * FAR CDECL (STDMETHODCALLTYPE), with the interface pointer as their first

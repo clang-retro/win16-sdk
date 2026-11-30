@@ -1,7 +1,7 @@
 # Headers
 
 The headers are the ones of the Windows 3.1 SDK, written for clang-retro
-from the published API (AGPL-3.0-only, like the rest of this repository;
+from the published API (Apache-2.0 WITH LLVM-exception, like the rest of this repository;
 none of Microsoft's text is used):
 
 | Header | For |

@@ -2,7 +2,7 @@
  * the clipboard, drag and drop, advise sinks and persistent objects, with
  * the component object model (compobj.h) and structured storage
  * (storage.h). Written for clang-retro from the published API;
- * AGPL-3.0-only, see the win16-sdk LICENSE. See compobj.h for how
+ * Apache-2.0 WITH LLVM-exception, see the win16-sdk LICENSE. See compobj.h for how
  * interfaces are called.
  *
  * The compound document interfaces are here too: monikers, views and

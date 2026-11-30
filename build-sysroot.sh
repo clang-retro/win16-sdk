@@ -4,7 +4,7 @@
 # (it runs this script when WIN16_SDK names this checkout):
 #   $SYSROOT/include/windows.h, windowsx.h, commdlg.h, mmsystem.h ...
 #                                           Windows API declarations
-#   $SYSROOT/share/licenses/win16-sdk/      their licence (AGPL-3.0-only) and NOTICE
+#   $SYSROOT/share/licenses/win16-sdk/      their licence (Apache-2.0 WITH LLVM-exception) and NOTICE
 #   $SYSROOT/lib/win16/windows.lnk          imports of the Windows API
 #   $SYSROOT/lib/win16/windows300.lnk       ... for Windows 3.0 programs
 #   $SYSROOT/lib/win16/windows200.lnk       ... for Windows 2.x
@@ -52,7 +52,6 @@ rm -f "$SYSROOT/lib/win16/vbapi.lib"
 "$BIN/llvm-ar" rcs "$SYSROOT/lib/win16/vbapi.lib" "$WORK/vbapi.obj"
 mkdir -p "$SYSROOT/share/licenses/win16-sdk"
 cp "$here/LICENSE" "$SYSROOT/share/licenses/win16-sdk/LICENSE"
-cp "$here/LICENSE-Apache-2.0-WITH-LLVM-exception.txt" "$SYSROOT/share/licenses/win16-sdk/"
 cp "$here/NOTICE.md" "$SYSROOT/share/licenses/win16-sdk/README.md"
 for m in ${WIN16_MODELS:-small medium compact large}; do
 variants=normal

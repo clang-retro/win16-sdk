@@ -1,6 +1,6 @@
 /* wownt16.h: the generic thunks, with which a 16-bit program or DLL calls
  * a 32-bit DLL on Windows NT (WOW) and Windows 95 and later. Written for
- * clang-retro from the published API; AGPL-3.0-only, see the win16-sdk
+ * clang-retro from the published API; Apache-2.0 WITH LLVM-exception, see the win16-sdk
  * LICENSE.
  *
  * LoadLibraryEx32W loads the 32-bit DLL, GetProcAddress32W finds a

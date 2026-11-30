@@ -1,5 +1,5 @@
 /* dde.h: the messages and data structures of dynamic data exchange.
- * Written for clang-retro from the published API; AGPL-3.0-only, see the
+ * Written for clang-retro from the published API; Apache-2.0 WITH LLVM-exception, see the
  * win16-sdk LICENSE. */
 #ifndef _DDE_H
 #define _DDE_H
