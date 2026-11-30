@@ -1,6 +1,6 @@
 /* sql.h: the ODBC 2.0 core API for 16-bit Windows (ODBC.DLL, the driver
  * manager): types, return codes, SQL data types and the core functions.
- * sqlext.h adds the level 1 and level 2 functions. Written for clang-dos
+ * sqlext.h adds the level 1 and level 2 functions. Written for clang-retro
  * from the published API; AGPL-3.0-only, see the win16-sdk LICENSE.
  *
  * The programs import the functions by name. */

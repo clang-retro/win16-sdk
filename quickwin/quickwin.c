@@ -1,5 +1,5 @@
 /* quickwin.c: a console window for C programs on 16-bit Windows, in the
- * manner of Microsoft's QuickWin library. Written for clang-dos;
+ * manner of Microsoft's QuickWin library. Written for clang-retro;
  * AGPL-3.0-only, see the win16-sdk LICENSE.
  *
  * A program with main() that is linked with -mquickwin (which links this

@@ -1,7 +1,7 @@
 /* vfw.h: Video for Windows 1.1 for 16-bit Windows: the video capture
  * driver interface and DrawDib (MSVIDEO.DLL), the Installable Compression
  * Manager (MSVIDEO.DLL), the MCIWnd window class (MSVIDEO.DLL) and the AVI
- * file functions (AVIFILE.DLL). Written for clang-dos from the published
+ * file functions (AVIFILE.DLL). Written for clang-retro from the published
  * API; AGPL-3.0-only, see the win16-sdk LICENSE.
  *
  * The AVI file and stream handles are OLE 2 interface pointers. This header

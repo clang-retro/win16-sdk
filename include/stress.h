@@ -1,5 +1,5 @@
 /* stress.h: using up resources on purpose, to test how a program copes
- * (STRESS.DLL, Windows 3.1 SDK). Written for clang-dos from the published
+ * (STRESS.DLL, Windows 3.1 SDK). Written for clang-retro from the published
  * API; AGPL-3.0-only, see the win16-sdk LICENSE. */
 #ifndef _STRESS_H
 #define _STRESS_H

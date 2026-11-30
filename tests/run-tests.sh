@@ -24,10 +24,10 @@ WINEDEBUG=${WINEDEBUG:--all}
 export WINEDEBUG
 tests=$(cd "$(dirname "$0")" && pwd)/win16
 scripts=$(cd "$(dirname "$0")/../tools" && pwd)
-# Some tests are shared with the DOS ones in clang-dos/dos-sdk.
+# Some tests are shared with the DOS ones in clang-retro/dos-sdk.
 DOS_SDK=${DOS_SDK:-$tests/../../../dos-sdk}
 [ -f "$DOS_SDK/tests/libc/nearfar.c" ] ||
-  { echo "set DOS_SDK to a clang-dos/dos-sdk checkout" >&2; exit 1; }
+  { echo "set DOS_SDK to a clang-retro/dos-sdk checkout" >&2; exit 1; }
 dostests=$(cd "$DOS_SDK/tests" && pwd)
 out=${WORK:-$PWD/build-win16-tests}
 mkdir -p "$out"

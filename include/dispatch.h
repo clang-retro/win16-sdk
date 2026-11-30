@@ -1,6 +1,6 @@
 /* dispatch.h: OLE Automation for 16-bit Windows (OLE2DISP.DLL, with
  * TYPELIB.DLL): BSTR strings, VARIANTs, safe arrays, IDispatch and the
- * functions that convert and dispatch them. Written for clang-dos from the
+ * functions that convert and dispatch them. Written for clang-retro from the
  * published API; AGPL-3.0-only, see the win16-sdk LICENSE. See compobj.h
  * for how interfaces are called.
  *

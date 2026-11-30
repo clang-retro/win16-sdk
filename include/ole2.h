@@ -1,7 +1,7 @@
 /* ole2.h: OLE 2 for 16-bit Windows (OLE2.DLL): data objects and formats,
  * the clipboard, drag and drop, advise sinks and persistent objects, with
  * the component object model (compobj.h) and structured storage
- * (storage.h). Written for clang-dos from the published API;
+ * (storage.h). Written for clang-retro from the published API;
  * AGPL-3.0-only, see the win16-sdk LICENSE. See compobj.h for how
  * interfaces are called.
  *

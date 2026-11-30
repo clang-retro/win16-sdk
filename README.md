@@ -3,13 +3,13 @@
 [![built with clang-retro](https://clang-retro.github.io/assets/brand/badges/built-with.svg)](https://clang-retro.github.io/)
 [![target: Win16](https://clang-retro.github.io/assets/brand/badges/win16.svg)](https://clang-retro.github.io/win16-sdk/)
 
-The 16-bit Windows (Windows 1.x to 3.x) part of the clang-dos SDK, for
-`clang --target=i8086-pc-win16` from [clang-dos/llvm](https://github.com/clang-dos/llvm):
+The 16-bit Windows (Windows 1.x to 3.x) part of the clang-retro SDK, for
+`clang --target=i8086-pc-win16` from [clang-retro/llvm](https://github.com/clang-retro/llvm):
 the Windows 3.1 SDK headers (`<windows.h>` and the rest, written for
-clang-dos under the AGPL-3.0-only licence), the import lists of the Windows API, the scripts that build
+clang-retro under the AGPL-3.0-only licence), the import lists of the Windows API, the scripts that build
 the Windows libraries into a DOS sysroot, the config files, the checkers
 and the tests. It was split out of
-[clang-dos/dos-sdk](https://github.com/clang-dos/dos-sdk), which still
+[clang-retro/dos-sdk](https://github.com/clang-retro/dos-sdk), which still
 builds the DOS sysroot these libraries go into and the toolchain packages.
 
 ```
@@ -209,7 +209,7 @@ frames on the stack. So for these versions:
 - A program lists only the modules it imports from. (JWlink used to list
   every module named in `windows.lnk`, so every program needed SHELL,
   TOOLHELP, MMSYSTEM and the other Windows 3.1 DLLs to load. This needs
-  the fix in clang-dos/jwlink#3.)
+  the fix in clang-retro/jwlink#3.)
 - Before Windows 3.0, Windows loads an imported module from `MODULE.EXE`,
   not `MODULE.DLL`, so name a DLL for Windows 1.x and 2.x `MYLIB.EXE`
   (`clang -shared ... -o MYLIB.EXE`).
@@ -265,7 +265,7 @@ the programs have not been run on real Windows 1.x, 2.x or 3.0.
 
 ## Headers
 
-The headers are the ones of the Windows 3.1 SDK, written for clang-dos
+The headers are the ones of the Windows 3.1 SDK, written for clang-retro
 from the published API (AGPL-3.0-only, like the rest of this repository;
 none of Microsoft's text is used):
 
@@ -313,22 +313,22 @@ function against Wine's `.spec` files (the DLL that exports it, Pascal or
 C, the size of each argument and of the result) and against that version's
 import list, reports a function that an older version has but the headers
 do not declare for it, and compares each integer constant with mingw-w64's
-headers (an i686 sysroot, such as clang-dos/win32-sdk's), except the ones
+headers (an i686 sysroot, such as clang-retro/win32-sdk's), except the ones
 Win32 changed. `tests/win16/sizes.c` checks the size of each structure.
 
 ## Redistributing the SDK
 
 Every part of the Win16 SDK can be passed on: `NOTICE.md` lists the parts
 and their licences. `tools/make-dist.sh PACKAGE win16-sdk.tar.xz` makes an
-archive of the Win16 parts of an assembled clang-dos package (config
+archive of the Win16 parts of an assembled clang-retro package (config
 files, headers, import lists, the libraries of each model, the tools and
 the licences in `share/licenses/win16-sdk/`), which unpacks over a
-clang-dos package. Programs built with it link parts of picolibc, whose
+clang-retro package. Programs built with it link parts of picolibc, whose
 notices (`COPYING.picolibc`) should go with them.
 
 ## Building the Windows libraries
 
-They go into a DOS sysroot, so build that with clang-dos/dos-sdk and give
+They go into a DOS sysroot, so build that with clang-retro/dos-sdk and give
 it this checkout; its `scripts/build-sysroot.sh` runs `build-sysroot.sh`
 here after the DOS libraries:
 

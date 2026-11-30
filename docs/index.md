@@ -31,6 +31,6 @@ hide:
 
     ---
 
-    The libraries ship in the [clang-dos toolchain package](https://clang-retro.github.io/dos-sdk/toolchain/), or [build them yourself](building.md).
+    The libraries ship in the [clang-retro toolchain package](https://clang-retro.github.io/dos-sdk/toolchain/), or [build them yourself](building.md).
 
 </div>

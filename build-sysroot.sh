@@ -1,6 +1,6 @@
 #!/bin/sh
 # Build the 16-bit Windows (i8086-pc-win16) libraries into a DOS sysroot,
-# after clang-dos/dos-sdk's scripts/build-sysroot.sh has built the DOS ones
+# after clang-retro/dos-sdk's scripts/build-sysroot.sh has built the DOS ones
 # (it runs this script when WIN16_SDK names this checkout):
 #   $SYSROOT/include/windows.h, windowsx.h, commdlg.h, mmsystem.h ...
 #                                           Windows API declarations
@@ -25,7 +25,7 @@
 # returns structures through far pointers in every model.
 #   LLVM_SRC, PICOLIBC_SRC, BIN, SYSROOT, WORK as for dos-sdk's
 #                 scripts/build-sysroot.sh
-#   DOS_SDK       clang-dos/dos-sdk checkout, for its builtins and libc++
+#   DOS_SDK       clang-retro/dos-sdk checkout, for its builtins and libc++
 #                 scripts (default: ../dos-sdk next to this checkout)
 #   WIN16_MODELS  memory models (default: small medium compact large; the
 #                 huge models and tiny do not exist on Windows)
@@ -36,7 +36,7 @@ WORK=${WORK:-$PWD/build}
 here=$(cd "$(dirname "$0")" && pwd)
 DOS_SDK=${DOS_SDK:-$here/../dos-sdk}
 [ -f "$DOS_SDK/scripts/build-builtins.sh" ] ||
-  { echo "set DOS_SDK to a clang-dos/dos-sdk checkout" >&2; exit 1; }
+  { echo "set DOS_SDK to a clang-retro/dos-sdk checkout" >&2; exit 1; }
 mkdir -p "$WORK" "$SYSROOT/lib/win16"
 PATH=$BIN:$PATH
 export PATH

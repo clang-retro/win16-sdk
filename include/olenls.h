@@ -1,7 +1,7 @@
 /* olenls.h: the OLE 2 national language support for 16-bit Windows
  * (OLE2NLS.DLL): locale identifiers, locale information, string mapping,
  * character types and locale-aware string comparison. Written for
- * clang-dos from the published API; AGPL-3.0-only, see the win16-sdk
+ * clang-retro from the published API; AGPL-3.0-only, see the win16-sdk
  * LICENSE. */
 #ifndef _INC_OLENLS
 #define _INC_OLENLS

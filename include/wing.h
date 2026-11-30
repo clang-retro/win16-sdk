@@ -1,5 +1,5 @@
 /* wing.h: WinG 1.0, fast device-independent bitmaps for games (WING.DLL,
- * which programs install with them on Windows 3.1). Written for clang-dos
+ * which programs install with them on Windows 3.1). Written for clang-retro
  * from the published API; AGPL-3.0-only, see the win16-sdk LICENSE.
  *
  * A WinG DC selects a WinGBitmap, a DIB whose bits the program writes
