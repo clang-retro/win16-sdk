@@ -30,6 +30,7 @@ nav:
   - "Building the libraries": building.md
   - "Tests and CI": tests.md
   - "Redistributing": redistributing.md
+  - "Repository layout": layout.md
   - "Contributing": contributing.md
   - "License": license.md
   - API reference: api/index.html
