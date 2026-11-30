@@ -1,5 +1,8 @@
 # win16-sdk
 
+[![built with clang-retro](https://clang-retro.github.io/assets/brand/badges/built-with.svg)](https://clang-retro.github.io/)
+[![target: Win16](https://clang-retro.github.io/assets/brand/badges/win16.svg)](https://clang-retro.github.io/win16-sdk/)
+
 The 16-bit Windows (Windows 1.x to 3.x) part of the clang-dos SDK, for
 `clang --target=i8086-pc-win16` from [clang-dos/llvm](https://github.com/clang-dos/llvm):
 the Windows 3.1 SDK headers (`<windows.h>` and the rest, written for
