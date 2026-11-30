@@ -1,5 +1,5 @@
 /* ddeml.h: the DDE Management Library (DDEML.DLL, Windows 3.1; it can be
- * shipped with programs for 3.0). Written for clang-dos from the published
+ * shipped with programs for 3.0). Written for clang-retro from the published
  * API; AGPL-3.0-only, see the win16-sdk LICENSE. */
 #ifndef _DDEML_H
 #define _DDEML_H

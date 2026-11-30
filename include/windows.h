@@ -14,7 +14,7 @@
  * with the Windows 3.1 SDK. Resource scripts can include it too (llvm-rc
  * -win16 defines RC_INVOKED): they get the constants only.
  *
- * Written for clang-dos from the published API; checked against Wine's
+ * Written for clang-retro from the published API; checked against Wine's
  * import specifications and mingw-w64's constants by
  * tools/check-headers.py. AGPL-3.0-only, see the win16-sdk LICENSE. */
 #ifndef _WINDOWS_H

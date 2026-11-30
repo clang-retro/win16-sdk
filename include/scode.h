@@ -1,5 +1,5 @@
 /* scode.h: status codes of OLE 2 for 16-bit Windows (SCODE and HRESULT).
- * Written for clang-dos from the published API; AGPL-3.0-only, see the
+ * Written for clang-retro from the published API; AGPL-3.0-only, see the
  * win16-sdk LICENSE.
  *
  * The general errors of 16-bit OLE 2 (E_NOTIMPL to E_ACCESSDENIED) have

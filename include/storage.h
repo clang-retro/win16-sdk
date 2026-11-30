@@ -1,6 +1,6 @@
 /* storage.h: OLE 2 structured storage for 16-bit Windows (STORAGE.DLL):
  * compound files, IStorage, IStream, ILockBytes and IEnumSTATSTG. Written
- * for clang-dos from the published API; AGPL-3.0-only, see the win16-sdk
+ * for clang-retro from the published API; AGPL-3.0-only, see the win16-sdk
  * LICENSE. See compobj.h for how interfaces are called. */
 #ifndef _STORAGE_H_
 #define _STORAGE_H_

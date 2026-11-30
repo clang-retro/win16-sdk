@@ -1,17 +1,17 @@
 # What the Win16 SDK is made of
 
 Every file of the Win16 SDK can be passed on freely. None of it is taken
-from Microsoft's SDKs: the headers were written for clang-dos from the
+from Microsoft's SDKs: the headers were written for clang-retro from the
 published API, and the import lists are lists of function names and
 ordinals.
 
 | Part | Where it is | From | Licence |
 | --- | --- | --- | --- |
-| Windows API headers (`windows.h`, `windowsx.h`, `commdlg.h`, `mmsystem.h`, `winsock.h`, ...) | `i8086-msdos/include/` | clang-dos/win16-sdk, written from the published API | AGPL-3.0-only (`LICENSE`) |
-| Display driver headers (`gdidefs.h`, `dibeng.h`) | `i8086-msdos/include/` | clang-dos/win16-sdk, written from the DDK documentation | Apache-2.0 WITH LLVM-exception (`LICENSE-Apache-2.0-WITH-LLVM-exception.txt`), the licence of LLVM |
-| Import lists | `i8086-msdos/lib/win16/windows*.lnk`, `dibeng.lnk` | clang-dos/win16-sdk, generated from Wine's `.spec` files (names and ordinals) and, for 1.x to 3.0, from the names and ordinals in those SDKs' import libraries; `dibeng.lnk` from the names and ordinals DIBENG.DLL exports | AGPL-3.0-only (`LICENSE`) |
-| Config files, checkers | `bin/win*.cfg`, `share/clang-dos/` | clang-dos/win16-sdk | AGPL-3.0-only (`LICENSE`) |
-| C library, start-up code | `i8086-msdos/lib/win16/<model>/libc.a`, `crt0.obj`, `libentry.obj` | picolibc, with clang-dos's DOS and Windows layer | BSD-style (`COPYING.picolibc`) |
+| Windows API headers (`windows.h`, `windowsx.h`, `commdlg.h`, `mmsystem.h`, `winsock.h`, ...) | `i8086-msdos/include/` | clang-retro/win16-sdk, written from the published API | AGPL-3.0-only (`LICENSE`) |
+| Display driver headers (`gdidefs.h`, `dibeng.h`) | `i8086-msdos/include/` | clang-retro/win16-sdk, written from the DDK documentation | Apache-2.0 WITH LLVM-exception (`LICENSE-Apache-2.0-WITH-LLVM-exception.txt`), the licence of LLVM |
+| Import lists | `i8086-msdos/lib/win16/windows*.lnk`, `dibeng.lnk` | clang-retro/win16-sdk, generated from Wine's `.spec` files (names and ordinals) and, for 1.x to 3.0, from the names and ordinals in those SDKs' import libraries; `dibeng.lnk` from the names and ordinals DIBENG.DLL exports | AGPL-3.0-only (`LICENSE`) |
+| Config files, checkers | `bin/win*.cfg`, `share/clang-retro/` | clang-retro/win16-sdk | AGPL-3.0-only (`LICENSE`) |
+| C library, start-up code | `i8086-msdos/lib/win16/<model>/libc.a`, `crt0.obj`, `libentry.obj` | picolibc, with clang-retro's DOS and Windows layer | BSD-style (`COPYING.picolibc`) |
 | Compiler builtins, libc++, libc++abi | `i8086-msdos/lib/win16/<model>/lib*.a` | LLVM | Apache 2.0 with LLVM exception (`LLVM-LICENSE.TXT`) |
 
 Passing the SDK on means keeping these notices with it (they are in
@@ -23,7 +23,7 @@ link need no notice, thanks to the LLVM exception.
 
 ## How the headers were written
 
-The headers were written for clang-dos from the documented Windows API,
+The headers were written for clang-retro from the documented Windows API,
 not copied from any SDK. `tools/check-headers.py` checks them against two
 independent sources, without taking text from either:
 

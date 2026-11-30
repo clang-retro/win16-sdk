@@ -1,7 +1,7 @@
 /* mapi.h: Simple MAPI 1.0 for 16-bit Windows (MAPI.DLL, which Microsoft
  * Mail and other mail programs install): log on, send, read, find, save
  * and delete messages, and resolve and show recipients. Written for
- * clang-dos from the published API; AGPL-3.0-only, see the win16-sdk
+ * clang-retro from the published API; AGPL-3.0-only, see the win16-sdk
  * LICENSE.
  *
  * The programs import the functions by name. */
