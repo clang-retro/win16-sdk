@@ -133,6 +133,7 @@ DIFFERENT_IN_WIN16 = {
     "WM_MOUSELAST",         # no WM_MOUSEWHEEL
     "HKEY_CLASSES_ROOT",    # 1
     "ODBCVER",              # ODBC 2.0
+    "DDE_FACKRESERVED",     # 0x3FF0 in the 3.1 SDK; ~0xC0FF in Win32
     "FADF_RESERVED",        # 0xF0E8: OLE 2.0 had no FADF_RECORD and so on
     "NORM_IGNOREWIDTH", "NORM_IGNOREKANATYPE",  # OLE2NLS: 0x0008, 0x0040
 }
