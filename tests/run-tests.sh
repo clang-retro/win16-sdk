@@ -47,6 +47,20 @@ fi
 gui=
 [ -n "$NO_GUI" ] || [ -z "$DISPLAY" ] || gui=env
 
+# The CONTROL.INI password encoding of scrnsave.lib, on the host (HOSTCC,
+# default cc).
+hostcc=${HOSTCC:-cc}
+if command -v "$hostcc" >/dev/null 2>&1; then
+  if "$hostcc" -o pwenc-test "$tests/../pwenc-test.c" >pwenc-test.out 2>&1 &&
+     ./pwenc-test >>pwenc-test.out 2>&1 && grep -q "ALL PASSED" pwenc-test.out; then
+    pass=$((pass + 1))
+  else
+    fail=$((fail + 1))
+    echo "FAIL pwenc-test"
+    sed 's/^/    /' pwenc-test.out | head -20
+  fi
+fi
+
 run() {
   # run NAME COMMAND...: the output of a test, in NAME.out
   name=$1

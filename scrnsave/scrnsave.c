@@ -9,14 +9,15 @@
  * user moves the mouse, clicks or types. If password protection is on, it
  * asks for the password first.
  *
- * The password is in CONTROL.INI, [ScreenSaver] Password=, as a 32-bit
- * hash in hexadecimal. This is not the encoding of the Microsoft library,
- * so a password set with a screen saver of the Microsoft library does not
- * work with a screen saver of this library, and the reverse. Refer to
+ * The password is in CONTROL.INI, [ScreenSaver] Password=, in the encoding
+ * that Windows 3.1 uses (upper case, then two passes of a bit-mixing
+ * function). Thus, a screen saver of this library and a screen saver of the
+ * Windows 3.1 SDK library accept the same passwords. Refer to
  * docs/libraries.md. */
 #define STRICT
 #include <windows.h>
 #include <scrnsave.h>
+#include "pwenc.h"
 
 /* The globals of scrnsave.h. WinMain fills the strings from the string
  * table of the program, or with the defaults below. */
@@ -55,30 +56,29 @@ static void load(UINT id, char FAR *buf, int size, const char FAR *def) {
   }
 }
 
-/* Returns the 32-bit hash of the password PW (FNV-1a, upper case). */
-static DWORD hash(const char FAR *pw) {
-  DWORD h = 0x811C9DC5UL;
-  char c[2];
-  c[1] = 0;
-  for (; *pw; pw++) {
-    c[0] = *pw;
-    AnsiUpper(c);
-    h ^= (BYTE)c[0];
-    h *= 0x01000193UL;
-  }
-  return h;
+/* The maximum length of a password, and the size of a password buffer. */
+#define PW_MAX 20
+#define PW_SIZE (PW_MAX + 1)
+
+/* The control IDs of the password dialogs of Windows 3.1. If a dialog has
+ * no control with the ID, the library uses the edit controls in tab
+ * order. */
+#define ID_OLD_PW 0x68
+#define ID_NEW_PW 0x69
+#define ID_AGAIN_PW 0x6A
+#define ID_ENTER_PW 0x6B
+
+/* Changes the password PW in place to the text that CONTROL.INI keeps:
+ * upper case, then encoded. */
+static void convert(char FAR *pw) {
+  AnsiUpper(pw);
+  encode(pw);
 }
 
-/* Writes the hash of PW as 8 hexadecimal digits in OUT (9 bytes). */
-static void hash_text(const char FAR *pw, char FAR *out) {
-  static const char hex[] = "0123456789ABCDEF";
-  DWORD h = hash(pw);
-  int i;
-  for (i = 7; i >= 0; i--) {
-    out[i] = hex[(int)(h & 15)];
-    h >>= 4;
-  }
-  out[8] = 0;
+/* Reads the stored password (encoded) into BUF (PW_SIZE bytes). */
+static void stored_password(char FAR *buf) {
+  GetPrivateProfileString(szScreenSaver, szPassword, "", buf, PW_SIZE,
+                          szIniFile);
 }
 
 /* Returns TRUE when password protection is on for this screen saver. */
@@ -86,16 +86,13 @@ static BOOL password_on(void) {
   return GetPrivateProfileInt(szName, szIsPassword, 0, szIniFile) != 0;
 }
 
-/* Returns TRUE when PW is the stored password (an empty stored password
- * accepts any text). */
-static BOOL password_ok(const char FAR *pw) {
-  char stored[16], given[9];
-  GetPrivateProfileString(szScreenSaver, szPassword, "", stored,
-                          sizeof stored, szIniFile);
-  if (!stored[0])
-    return TRUE;
-  hash_text(pw, given);
-  return lstrcmpi(stored, given) == 0;
+/* Returns TRUE when PW is the stored password. PW changes to its encoded
+ * form. An empty stored password accepts only an empty PW. */
+static BOOL password_ok(char FAR *pw) {
+  char stored[PW_SIZE];
+  stored_password(stored);
+  convert(pw);
+  return lstrcmpi(pw, stored) == 0;
 }
 
 /* Returns the Nth edit control (from 0) of dialog DLG, in tab order. */
@@ -110,24 +107,40 @@ static HWND nth_edit(HWND dlg, int n) {
   return NULL;
 }
 
-/* Copies the text of the Nth edit control of DLG into BUF (SIZE bytes). */
-static void edit_text(HWND dlg, int n, char FAR *buf, int size) {
-  HWND e = nth_edit(dlg, n);
-  buf[0] = 0;
-  if (e)
-    GetWindowText(e, buf, size);
+/* Returns the password edit control of DLG: the control with the ID ID,
+ * or else the Nth edit control (from 0) in tab order. */
+static HWND pw_edit(HWND dlg, int id, int n) {
+  HWND e = GetDlgItem(dlg, id);
+  return e ? e : nth_edit(dlg, n);
 }
 
-/* The dialog DLG_ENTERPASSWORD: its first edit control gets the password.
- * IDOK checks it. The dialog ends with TRUE for a good password. */
+/* Copies the text of a password edit control of DLG into BUF (PW_SIZE
+ * bytes). ID and N find the control, as for pw_edit. */
+static void edit_text(HWND dlg, int id, int n, char FAR *buf) {
+  HWND e = pw_edit(dlg, id, n);
+  buf[0] = 0;
+  if (e)
+    GetWindowText(e, buf, PW_SIZE);
+}
+
+/* Removes the text of a password edit control of DLG. */
+static void clear_edit(HWND dlg, int id, int n) {
+  HWND e = pw_edit(dlg, id, n);
+  if (e)
+    SetWindowText(e, "");
+}
+
+/* The dialog DLG_ENTERPASSWORD: the edit control 6Bh (or the first edit
+ * control) gets the password. IDOK checks it. The dialog ends with TRUE
+ * for a good password. */
 BOOL WINAPI DlgGetPassword(HWND dlg, UINT msg, WPARAM wp, LPARAM lp) {
-  char pw[BUFFLEN];
+  char pw[PW_SIZE];
   (void)lp;
   switch (msg) {
   case WM_INITDIALOG: {
-    HWND e = nth_edit(dlg, 0);
+    HWND e = pw_edit(dlg, ID_ENTER_PW, 0);
     if (e) {
-      SendMessage(e, EM_LIMITTEXT, 15, 0L);
+      SendMessage(e, EM_LIMITTEXT, PW_MAX, 0L);
       SetFocus(e);
       return FALSE;
     }
@@ -135,13 +148,13 @@ BOOL WINAPI DlgGetPassword(HWND dlg, UINT msg, WPARAM wp, LPARAM lp) {
   }
   case WM_COMMAND:
     if (wp == IDOK) {
-      edit_text(dlg, 0, pw, sizeof pw);
+      edit_text(dlg, ID_ENTER_PW, 0, pw);
       if (password_ok(pw)) {
         EndDialog(dlg, TRUE);
       } else {
         DialogBox(hMainInstance, MAKEINTRESOURCE(DLG_INVALIDPASSWORD), dlg,
                   (DLGPROC)DlgInvalidPassword);
-        SetWindowText(nth_edit(dlg, 0), "");
+        clear_edit(dlg, ID_ENTER_PW, 0);
       }
       return TRUE;
     }
@@ -167,42 +180,54 @@ BOOL WINAPI DlgInvalidPassword(HWND dlg, UINT msg, WPARAM wp, LPARAM lp) {
   return FALSE;
 }
 
-/* The dialog DLG_CHANGEPASSWORD. Its edit controls, in order, are the old
- * password, the new password and the new password again. IDOK checks the
- * old password and that the two new ones are the same, then writes the
- * new one. */
+/* The dialog DLG_CHANGEPASSWORD. Its edit controls are the old password
+ * (68h), the new password (69h) and the new password again (6Ah), or else
+ * the first three edit controls. If there is no stored password, the old
+ * password control is disabled. IDOK checks the old password and that the
+ * two new ones are the same, then writes the new one. */
 BOOL WINAPI DlgChangePassword(HWND dlg, UINT msg, WPARAM wp, LPARAM lp) {
-  char old_pw[BUFFLEN], new_pw[BUFFLEN], again[BUFFLEN], h[9];
+  static const int ids[3] = {ID_OLD_PW, ID_NEW_PW, ID_AGAIN_PW};
+  char old_pw[PW_SIZE], new_pw[PW_SIZE], again[PW_SIZE];
   int i;
   (void)lp;
   switch (msg) {
   case WM_INITDIALOG:
+    stored_password(old_pw);
     for (i = 0; i < 3; i++) {
-      HWND e = nth_edit(dlg, i);
+      HWND e = pw_edit(dlg, ids[i], i);
       if (e)
-        SendMessage(e, EM_LIMITTEXT, 15, 0L);
+        SendMessage(e, EM_LIMITTEXT, PW_MAX, 0L);
+    }
+    if (!old_pw[0]) {
+      HWND e = pw_edit(dlg, ID_OLD_PW, 0);
+      if (e)
+        EnableWindow(e, FALSE);
+      e = pw_edit(dlg, ID_NEW_PW, 1);
+      if (e) {
+        SetFocus(e);
+        return FALSE;
+      }
     }
     return TRUE;
   case WM_COMMAND:
     if (wp == IDOK) {
-      edit_text(dlg, 0, old_pw, sizeof old_pw);
-      edit_text(dlg, 1, new_pw, sizeof new_pw);
-      edit_text(dlg, 2, again, sizeof again);
+      edit_text(dlg, ID_OLD_PW, 0, old_pw);
+      edit_text(dlg, ID_NEW_PW, 1, new_pw);
+      edit_text(dlg, ID_AGAIN_PW, 2, again);
       if (!password_ok(old_pw)) {
-        MessageBox(dlg, szBadOldPW, szChangePW, MB_OK | MB_ICONEXCLAMATION);
+        MessageBox(dlg, szBadOldPW, szChangePW, MB_OK | MB_ICONSTOP);
+        for (i = 0; i < 3; i++)
+          clear_edit(dlg, ids[i], i);
         return TRUE;
       }
-      if (lstrcmp(new_pw, again) != 0) {
-        MessageBox(dlg, szDifferentPW, szChangePW,
-                   MB_OK | MB_ICONEXCLAMATION);
+      if (lstrcmpi(new_pw, again) != 0) {
+        MessageBox(dlg, szDifferentPW, szChangePW, MB_OK | MB_ICONSTOP);
+        clear_edit(dlg, ID_NEW_PW, 1);
+        clear_edit(dlg, ID_AGAIN_PW, 2);
         return TRUE;
       }
-      if (new_pw[0]) {
-        hash_text(new_pw, h);
-        WritePrivateProfileString(szScreenSaver, szPassword, h, szIniFile);
-      } else {
-        WritePrivateProfileString(szScreenSaver, szPassword, "", szIniFile);
-      }
+      convert(new_pw);
+      WritePrivateProfileString(szScreenSaver, szPassword, new_pw, szIniFile);
       EndDialog(dlg, TRUE);
       return TRUE;
     }

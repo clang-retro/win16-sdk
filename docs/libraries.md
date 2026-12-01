@@ -58,31 +58,58 @@ an other program becomes active.
 
 ### Passwords
 
-If the `PWProtected` key of the screen saver's section in `CONTROL.INI`
-is not 0, the library asks for the password before the window closes. It
-uses these dialog templates of the program:
+If the `PWProtected` key is not 0, the library asks for the password
+before the window closes. The key is in `CONTROL.INI`, in the section
+that has the name of the `idsAppName` string. The library uses these
+dialog templates of the program:
 
-| Template | Edit controls, in tab order |
+| Template | Edit controls (control ID) |
 | --- | --- |
-| `DLG_ENTERPASSWORD` | the password |
-| `DLG_CHANGEPASSWORD` | the old password, the new password, the new password again |
+| `DLG_ENTERPASSWORD` | the password (6Bh) |
+| `DLG_CHANGEPASSWORD` | the old password (68h), the new password (69h), the new password again (6Ah) |
 | `DLG_INVALIDPASSWORD` | none (a message with an OK button) |
 
-The library finds the edit controls by their class. Thus, their control
-IDs are not important. `IDOK` and `IDCANCEL` close the dialogs.
+These are the control IDs of the Windows 3.1 library. If a dialog does
+not have a control with one of these IDs, the library uses the edit
+controls in tab order. `IDOK` and `IDCANCEL` close the dialogs. A
+password has a maximum of 20 characters.
+
+If there is no password, `DLG_CHANGEPASSWORD` disables the old password
+control.
+
+### The password format
 
 The library keeps the password in `CONTROL.INI`, in the key `Password`
-of the section `[ScreenSaver]`. The value is a 32-bit hash of the
-password, in hexadecimal. This is not the encoding of the Microsoft
-library. Thus:
+of the section `[ScreenSaver]`. The format is the same as the format of
+the Windows 3.1 library. Thus, a password that one library sets works
+with a screen saver of the other library.
 
-- A password that a screen saver of the Microsoft library set does not
-  work with a screen saver of this library.
-- A password that a screen saver of this library set does not work with
-  a screen saver of the Microsoft library.
+The library encodes a password in these steps:
 
-The hash does not keep the password safe. The Windows 3.1 password does
-not keep it safe either.
+1. It changes the password to upper case with `AnsiUpper`.
+2. It makes two passes on the characters. A password of one character
+   gets one pass. The first pass goes from the first character to the
+   last character. The second pass goes from the last character to the
+   first character.
+3. In each pass, it changes each character with keys, in this order:
+   - The first character of the pass: the length of the password, then
+     2Ah.
+   - Each other character: the length of the password, the index of the
+     character (from 0), then the character before it in the pass. That
+     character is already changed.
+4. A key changes a character to the character XOR the key (low 8 bits).
+   If the result is 20h or less, 7Fh to 90h, 93h to 9Fh, `[`, `]` or
+   `=`, the character does not change. Thus, the encoded password can
+   always go in an INI file.
+
+The library compares the encoded password with the stored value with
+`lstrcmpi`. If there is no stored value, only an empty password is
+correct.
+
+The encoding does not keep the password safe.
+
+`tests/pwenc-test.c` compares the encoding with values from the Windows
+3.1 library.
 
 ### Strings
 

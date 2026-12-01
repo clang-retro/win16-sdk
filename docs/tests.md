@@ -19,6 +19,10 @@ They build each test for the small, medium, compact and large models at
   and `GetSystemDir` of `ver.lib`.
 - `tests/win16/saver.c`: a screen saver with `scrnsave.lib`. The test only
   builds it, because the screen saver window needs a user to close it.
+- `tests/pwenc-test.c`: the `CONTROL.INI` password encoding of
+  `scrnsave.lib`, against values from the Windows 3.1 library. This test
+  runs on the host one time, not for each model. `HOSTCC=` sets the host
+  compiler (default `cc`).
 - `tests/win16/ole.c`: the OLE 2 task allocator, GUIDs, `BSTR`s and
   `VARIANT`s (COMPOBJ and OLE2DISP).
 - `tests/win16/windowsx.c`: every message cracker splits a message and its
