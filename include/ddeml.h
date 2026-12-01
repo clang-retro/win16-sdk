@@ -91,6 +91,17 @@ typedef CONVINFO FAR *PCONVINFO;
 #define DDE_FRELEASE 0x2000
 #define DDE_FREQUESTED 0x1000
 #define DDE_FAPPSTATUS 0x00FF
+/* The bits that each kind of DDE message does not use (the values of the
+ * Windows 3.1 SDK). */
+#define DDE_FACKRESERVED 0x3FF0
+#define DDE_FADVRESERVED 0x3FFF
+#define DDE_FDATRESERVED 0x4FFF
+#define DDE_FPOKRESERVED 0xDFFF
+
+/* The calling convention of the DDEML callback functions (old name). */
+#define EXPENTRY WINAPI
+/* The most DDE monitor programs at one time. */
+#define MAX_MONITORS 4
 #define DDE_FNOTPROCESSED 0x0000
 
 #define CF_FIRST 1

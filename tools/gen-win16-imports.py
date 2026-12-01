@@ -215,6 +215,20 @@ EXACT_NAME = [
     ("WIN32S16", ["UTLinearToSelectorOffset", "UTSelectorOffsetToLinear"]),
 ]
 
+# Entries that Wine's specs do not have, with the ordinals of the import
+# libraries of the Windows 3.1 SDK (LIBW.LIB, MMSYSTEM.LIB, WIN87EM.LIB and
+# WINMEM32.LIB). WINMEM32.DLL comes with Windows 3.0 and 3.1.
+EXTRA_ORDINALS = [
+    ("KEYBOARD", [("GETBIOSKEYPROC", 137)]),
+    ("USER", [("HARDWARE_EVENT", 481)]),
+    ("MMSYSTEM", [("MCIPARSECOMMAND", 704)]),
+    ("WIN87EM", [("__fpMath", 1)]),
+    ("WINMEM32", [("GETWINMEM32VERSION", 1), ("GLOBAL32ALLOC", 2),
+                  ("GLOBAL32REALLOC", 3), ("GLOBAL32FREE", 4),
+                  ("GLOBAL16POINTERALLOC", 5), ("GLOBAL16POINTERFREE", 6),
+                  ("GLOBAL32CODEALIAS", 7), ("GLOBAL32CODEALIASFREE", 8)]),
+]
+
 ENTRY = re.compile(r"^\s*(\d+)\s+(\w+)((?:\s+-[\w=]+)*)\s+([\w@?$]+)")
 
 
@@ -377,6 +391,12 @@ def main():
         print(f"# {m} (by name)")
         for name in names:
             print(f"import {name.upper()} {m}.{name}")
+    for m, entries in EXTRA_ORDINALS:
+        print(f"# {m} (not in Wine's specs)")
+        for name, ordinal in entries:
+            if name.upper() not in seen:
+                seen.add(name.upper())
+                print(f"import {name} {m}.{ordinal}")
 
 if __name__ == "__main__":
     main()

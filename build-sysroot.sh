@@ -11,6 +11,9 @@
 #   $SYSROOT/lib/win16/windows100.lnk       ... for Windows 1.x
 #   $SYSROOT/lib/win16/dibeng.lnk           imports of the DIB engine
 #                                           (Windows 95 display drivers)
+#   $SYSROOT/lib/win16/libw.lib             the Windows Profiler functions
+#   $SYSROOT/lib/win16/ver.lib              GetWindowsDir, GetSystemDir
+#   $SYSROOT/lib/win16/<model>/scrnsave.lib the screen saver library
 #   $SYSROOT/lib/win16/<model>/crt0.obj     program startup code
 #   $SYSROOT/lib/win16/<model>/libentry.obj DLL startup code
 #   $SYSROOT/lib/win16/<model>/quickwin.obj console window of a program
@@ -50,6 +53,14 @@ cp "$here"/include/*.h "$SYSROOT/include/"
 "$BIN/clang" --target=i8086-pc-win16 -c "$here/vbapi/vbapi.S" -o "$WORK/vbapi.obj"
 rm -f "$SYSROOT/lib/win16/vbapi.lib"
 "$BIN/llvm-ar" rcs "$SYSROOT/lib/win16/vbapi.lib" "$WORK/vbapi.obj"
+# The code parts of the SDK's LIBW.LIB and VER.LIB. Their functions are
+# far and use far pointers only, so one library serves every model.
+for l in libw:profile ver:verdir; do
+  "$BIN/clang" --target=i8086-pc-win16 -ffreestanding -Os -Wall \
+    -I"$here/include" -c "$here/libw/${l#*:}.c" -o "$WORK/${l#*:}.obj"
+  rm -f "$SYSROOT/lib/win16/${l%%:*}.lib"
+  "$BIN/llvm-ar" rcs "$SYSROOT/lib/win16/${l%%:*}.lib" "$WORK/${l#*:}.obj"
+done
 mkdir -p "$SYSROOT/share/licenses/win16-sdk"
 cp "$here/LICENSE" "$SYSROOT/share/licenses/win16-sdk/LICENSE"
 cp "$here/NOTICE.md" "$SYSROOT/share/licenses/win16-sdk/README.md"
@@ -86,6 +97,11 @@ for v in $variants; do
     # The QuickWin console window, which -mquickwin links after crt0.obj.
     "$BIN/clang" --target=i8086-pc-win16 -mcmodel=$m --sysroot="$SYSROOT" \
       -Os -Wall -c "$here/quickwin/quickwin.c" -o "$d/quickwin.obj"
+    # The screen saver library (scrnsave.h), which has WinMain.
+    "$BIN/clang" --target=i8086-pc-win16 -mcmodel=$m --sysroot="$SYSROOT" \
+      -Os -Wall -c "$here/scrnsave/scrnsave.c" -o "$WORK/scrnsave-$m.obj"
+    rm -f "$d/scrnsave.lib"
+    "$BIN/llvm-ar" rcs "$d/scrnsave.lib" "$WORK/scrnsave-$m.obj"
   fi
 done
 done

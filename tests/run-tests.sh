@@ -86,6 +86,17 @@ for m in ${MODELS:-small medium compact large}; do
     # The sizes of the structures in the headers (checked when it builds).
     build "sizes-$t" $cc "$tests/sizes.c" -o "sizes-$t.exe" &&
       run "sizes-$t" "$WINE" "sizes-$t.exe"
+    # The global atoms, MulDiv, and the directory functions of ver.lib.
+    if [ -f "$SYSROOT/lib/win16/ver.lib" ]; then
+      build "sdklibs-$t" $cc "$tests/sdklibs.c" "$SYSROOT/lib/win16/ver.lib" \
+          -o "sdklibs-$t.exe" &&
+        run "sdklibs-$t" "$WINE" "sdklibs-$t.exe"
+    fi
+    # A screen saver with scrnsave.lib (built only: it needs a user).
+    if [ -f "$SYSROOT/lib/win16/$m/scrnsave.lib" ]; then
+      build "saver-$t" $cc "$tests/saver.c" "$SYSROOT/lib/win16/$m/scrnsave.lib" \
+          -o "saver-$t.scr" && pass=$((pass + 1))
+    fi
     # OLE 2: the task allocator, GUIDs, BSTRs and VARIANTs.
     build "ole-$t" $cc "$tests/ole.c" -o "ole-$t.exe" &&
       run "ole-$t" "$WINE" "ole-$t.exe"

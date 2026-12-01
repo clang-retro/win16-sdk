@@ -39,6 +39,7 @@ HEADERS = [
     "dde.h", "ddeml.h", "print.h", "stress.h", "winsock.h", "wing.h",
     "ole.h", "compobj.h", "scode.h", "storage.h", "ole2.h", "olenls.h",
     "dispatch.h", "vfw.h", "sql.h", "sqlext.h", "mapi.h",
+    "colordlg.h", "cpl.h", "custcntl.h", "wfext.h",
 ]
 
 HEADERS = [h for h in HEADERS
@@ -53,7 +54,11 @@ HEADER_SETS = [[h for h in HEADERS if h not in OLE2_ONLY],
 
 # Defined by the program or DLL, not imported.
 NOT_IMPORTED = {"WinMain", "LibMain", "WEP", "DllGetClassObject",
-                "DllCanUnloadNow"}
+                "DllCanUnloadNow",
+                # In the static libraries libw.lib and ver.lib.
+                "ProfInsChk", "ProfSetup", "ProfSampRate", "ProfStart",
+                "ProfStop", "ProfClear", "ProfFlush", "ProfFinish",
+                "GetWindowsDir", "GetSystemDir"}
 
 VERSIONS = [("1.01", 0x0101, "windows100.lnk"),
             ("2.03", 0x0203, "windows200.lnk"),
@@ -165,6 +170,7 @@ WORD_RESULT_MODULES = {"OLECLI", "OLESVR"}
 # Functions that return a far pointer, where Wine's spec says -ret16.
 RETURNS_DWORD = {
     "WSASetBlockingHook",  # FARPROC, the previous hook
+    "GetSystemDebugState",  # LONG in the Windows 3.1 SDK; Wine's is 16 bits
 }
 
 # Modules whose Wine spec does not give the size of the result.

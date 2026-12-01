@@ -22,6 +22,14 @@ none of Microsoft's text is used):
 | `ole.h`, `ole2.h`, `compobj.h`, `storage.h`, `dispatch.h`, `olenls.h`, `vfw.h`, `wing.h`, `sql.h`, `sqlext.h`, `mapi.h`, `penwin.h`, `skbapi.h` | the redistributable DLLs: OLE 1 and 2, Video for Windows, WinG, ODBC 2.0, Simple MAPI and Pen Windows (see [docs/headers.md](headers.md)) |
 | `w32sut.h`, `wownt16.h` | the Universal Thunk of Win32s and the generic thunks of Windows NT and 95 (see [docs/headers.md](headers.md)) |
 | `vbapi.h` | Visual Basic custom controls (VBX), with the stubs in `lib/win16/vbapi.lib` (see [docs/headers.md](headers.md)) |
+| `scrnsave.h` | screen savers, with the library `scrnsave.lib` (see [Static libraries](libraries.md)) |
+| `cpl.h` | Control Panel applets (`.CPL` files, `CPlApplet`) |
+| `custcntl.h` | custom controls for the Dialog Editor |
+| `wfext.h` | File Manager extensions (`FMExtensionProc`) |
+| `colordlg.h` | the control IDs of the Color common dialog, for a custom template |
+| `winmem32.h` | WINMEM32: 32-bit memory for 16-bit programs (Windows 3.0 and 3.1) |
+| `penwoem.h` | the interface of a Pen Windows 1.0 handwriting recognizer |
+| `drivinit.h`, `lzdos.h` | old names of `print.h` and `lzexpand.h` |
 
 - `STRICT` makes each kind of handle a distinct type (a near pointer to a
   structure of its own), and the callback types prototypes, so the compiler

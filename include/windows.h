@@ -162,11 +162,14 @@ typedef UINT HANDLE;
 #endif
 typedef HANDLE NEAR *PHANDLE;
 typedef HANDLE FAR *LPHANDLE;
+typedef HANDLE NEAR *SPHANDLE;
 
 DECLARE_HANDLE(HWND);
 DECLARE_HANDLE(HINSTANCE);
 typedef HINSTANCE HMODULE;
 DECLARE_HANDLE(HTASK);
+/* A handle of a string resource (Windows 3.0 SDK). */
+DECLARE_HANDLE(HSTR);
 DECLARE_HANDLE(HDC);
 DECLARE_HANDLE(HMENU);
 DECLARE_HANDLE(HICON);
@@ -244,6 +247,7 @@ typedef struct tagSIZE {
   int cx;
   int cy;
 } SIZE;
+typedef SIZE NEAR *NPSIZE;
 typedef SIZE NEAR *PSIZE;
 typedef SIZE FAR *LPSIZE;
 
@@ -326,6 +330,53 @@ UINT WINAPI SetErrorMode(UINT);
 #define SEM_FAILCRITICALERRORS 0x0001
 #define SEM_NOGPFAULTERRORBOX 0x0002
 #define SEM_NOOPENFILEERRORBOX 0x8000
+
+/* The debug version of Windows (Windows 3.1): the options of the debug
+ * KERNEL, and DebugOutput, which writes a message to the debug terminal. */
+typedef struct tagWINDEBUGINFO {
+  UINT flags;
+  DWORD dwOptions;
+  DWORD dwFilter;
+  char achAllocModule[8];
+  DWORD dwAllocBreak;
+  DWORD dwAllocCount;
+} WINDEBUGINFO;
+#if WINVER >= 0x030A
+BOOL WINAPI GetWinDebugInfo(WINDEBUGINFO FAR *, UINT);
+BOOL WINAPI SetWinDebugInfo(const WINDEBUGINFO FAR *);
+void FAR __cdecl DebugOutput(UINT, LPCSTR, ...);
+#endif
+/* WINDEBUGINFO flags: the fields that are valid. */
+#define WDI_OPTIONS 0x0001
+#define WDI_FILTER 0x0002
+#define WDI_ALLOCBREAK 0x0004
+/* dwOptions. */
+#define DBO_CHECKHEAP 0x0001
+#define DBO_BUFFERFILL 0x0004
+#define DBO_DISABLEGPTRAPPING 0x0010
+#define DBO_CHECKFREE 0x0020
+#define DBO_SILENT 0x8000
+#define DBO_TRACEBREAK 0x2000
+#define DBO_WARNINGBREAK 0x1000
+#define DBO_NOERRORBREAK 0x0800
+#define DBO_NOFATALBREAK 0x0400
+#define DBO_INT3BREAK 0x0100
+/* dwFilter, and the flags of DebugOutput: the kind of message ... */
+#define DBF_TRACE 0x0000
+#define DBF_WARNING 0x4000
+#define DBF_ERROR 0x8000
+#define DBF_FATAL 0xC000
+/* ... and the part of the system that sends it. */
+#define DBF_KERNEL 0x1000
+#define DBF_KRN_MEMMAN 0x0001
+#define DBF_KRN_LOADMODULE 0x0002
+#define DBF_KRN_SEGMENTLOAD 0x0004
+#define DBF_USER 0x0800
+#define DBF_GDI 0x0400
+#define DBF_MMSYSTEM 0x0040
+#define DBF_PENWIN 0x0020
+#define DBF_APPLICATION 0x0008
+#define DBF_DRIVER 0x0010
 
 /* Tasks and modules. */
 HTASK WINAPI GetCurrentTask(void);
@@ -413,8 +464,13 @@ DWORD WINAPI GlobalHandle(UINT);
 UINT WINAPI GlobalFlags(HGLOBAL);
 DWORD WINAPI GlobalCompact(DWORD);
 #define GlobalDiscard(h) GlobalReAlloc((h), 0L, GMEM_MOVEABLE)
+#ifdef STRICT
+typedef BOOL(CALLBACK *GNOTIFYPROC)(HGLOBAL);
+#else
+typedef FARPROC GNOTIFYPROC;
+#endif
 #if WINVER >= 0x0200
-void WINAPI GlobalNotify(FARPROC);
+void WINAPI GlobalNotify(GNOTIFYPROC);
 HGLOBAL WINAPI GlobalLRUNewest(HGLOBAL);
 HGLOBAL WINAPI GlobalLRUOldest(HGLOBAL);
 void FAR *WINAPI GlobalWire(HGLOBAL);
@@ -433,6 +489,30 @@ UINT WINAPI LockSegment(UINT);
 void WINAPI UnlockSegment(UINT);
 #define LockData(dummy) LockSegment((UINT)-1)
 #define UnlockData(dummy) UnlockSegment((UINT)-1)
+
+/* Memory management of real mode and of the code segments. */
+void WINAPI ValidateCodeSegments(void);
+#if WINVER >= 0x0200
+void WINAPI LimitEmsPages(DWORD);
+LONG WINAPI SetSwapAreaSize(UINT);
+void WINAPI ValidateFreeSpaces(void);
+#endif
+#if WINVER >= 0x0300
+/* The Windows Profiler. These functions are in the static library
+ * libw.lib (see docs/libraries.md), not in a DLL. */
+int WINAPI ProfInsChk(void);
+void WINAPI ProfSetup(int, int);
+void WINAPI ProfSampRate(int, int);
+void WINAPI ProfStart(void);
+void WINAPI ProfStop(void);
+void WINAPI ProfClear(void);
+void WINAPI ProfFlush(void);
+void WINAPI ProfFinish(void);
+void WINAPI SwapRecording(UINT);
+/* Use a stack in another segment, and go back to the task's own. */
+void WINAPI SwitchStackTo(UINT, UINT, UINT);
+void WINAPI SwitchStackBack(void);
+#endif
 
 /* Selectors (protected mode). */
 #if WINVER >= 0x0300
@@ -514,6 +594,13 @@ ATOM WINAPI DeleteAtom(ATOM);
 ATOM WINAPI FindAtom(LPCSTR);
 UINT WINAPI GetAtomName(ATOM, LPSTR, int);
 HLOCAL WINAPI GetAtomHandle(ATOM);
+/* The global atom table (in USER), shared by every program. */
+#if WINVER >= 0x0200
+ATOM WINAPI GlobalAddAtom(LPCSTR);
+ATOM WINAPI GlobalDeleteAtom(ATOM);
+ATOM WINAPI GlobalFindAtom(LPCSTR);
+UINT WINAPI GlobalGetAtomName(ATOM, LPSTR, int);
+#endif
 #endif
 
 /* Strings. */
@@ -576,6 +663,7 @@ typedef struct tagOFSTRUCT {
   BYTE reserved[4];
   char szPathName[128];
 } OFSTRUCT;
+typedef OFSTRUCT NEAR *NPOFSTRUCT;
 typedef OFSTRUCT NEAR *POFSTRUCT;
 typedef OFSTRUCT FAR *LPOFSTRUCT;
 
@@ -610,7 +698,107 @@ void WINAPI DOS3Call(void);
 void WINAPI NetBIOSCall(void);
 #endif
 
+/* The network functions of USER (Windows 3.0), which call the network
+ * driver. */
+#if WINVER >= 0x0300
+UINT WINAPI WNetAddConnection(LPSTR, LPSTR, LPSTR);
+UINT WINAPI WNetGetConnection(LPSTR, LPSTR, UINT FAR *);
+UINT WINAPI WNetCancelConnection(LPSTR, BOOL);
+#endif
+#define WN_SUCCESS 0x0000
+#define WN_NOT_SUPPORTED 0x0001
+#define WN_NET_ERROR 0x0002
+#define WN_MORE_DATA 0x0003
+#define WN_BAD_POINTER 0x0004
+#define WN_BAD_VALUE 0x0005
+#define WN_BAD_PASSWORD 0x0006
+#define WN_ACCESS_DENIED 0x0007
+#define WN_FUNCTION_BUSY 0x0008
+#define WN_WINDOWS_ERROR 0x0009
+#define WN_BAD_USER 0x000A
+#define WN_OUT_OF_MEMORY 0x000B
+#define WN_CANCEL 0x000C
+#define WN_CONTINUE 0x000D
+#define WN_NOT_CONNECTED 0x0030
+#define WN_OPEN_FILES 0x0031
+#define WN_BAD_NETNAME 0x0032
+#define WN_BAD_LOCALNAME 0x0033
+#define WN_ALREADY_CONNECTED 0x0034
+#define WN_DEVICE_ERROR 0x0035
+#define WN_CONNECTION_CLOSED 0x0036
+
 /* Errors reported by LogError (WINVER 3.1) and LogParamError. */
+/* The kind of error ... */
+#define ERR_WARNING 0x8000
+#define ERR_PARAM 0x4000
+/* ... and, for LogParamError, the size of the bad value. */
+#define ERR_SIZE_MASK 0x3000
+#define ERR_BYTE 0x1000
+#define ERR_WORD 0x2000
+#define ERR_DWORD 0x3000
+/* LogParamError: bad values ... */
+#define ERR_BAD_VALUE 0x6001
+#define ERR_BAD_FLAGS 0x6002
+#define ERR_BAD_INDEX 0x6003
+#define ERR_BAD_DVALUE 0x7004
+#define ERR_BAD_DFLAGS 0x7005
+#define ERR_BAD_DINDEX 0x7006
+#define ERR_BAD_PTR 0x7007
+#define ERR_BAD_FUNC_PTR 0x7008
+#define ERR_BAD_SELECTOR 0x6009
+#define ERR_BAD_STRING_PTR 0x700A
+#define ERR_BAD_HANDLE 0x600B
+/* ... and bad handles. */
+#define ERR_BAD_HINSTANCE 0x6020
+#define ERR_BAD_HMODULE 0x6021
+#define ERR_BAD_GLOBAL_HANDLE 0x6022
+#define ERR_BAD_LOCAL_HANDLE 0x6023
+#define ERR_BAD_ATOM 0x6024
+#define ERR_BAD_HFILE 0x6025
+#define ERR_BAD_HWND 0x6040
+#define ERR_BAD_HMENU 0x6041
+#define ERR_BAD_HCURSOR 0x6042
+#define ERR_BAD_HICON 0x6043
+#define ERR_BAD_HDWP 0x6044
+#define ERR_BAD_CID 0x6045
+#define ERR_BAD_HDRVR 0x6046
+#define ERR_BAD_COORDS 0x7060
+#define ERR_BAD_GDI_OBJECT 0x6061
+#define ERR_BAD_HDC 0x6062
+#define ERR_BAD_HPEN 0x6063
+#define ERR_BAD_HFONT 0x6064
+#define ERR_BAD_HBRUSH 0x6065
+#define ERR_BAD_HBITMAP 0x6066
+#define ERR_BAD_HRGN 0x6067
+#define ERR_BAD_HPALETTE 0x6068
+#define ERR_BAD_HMETAFILE 0x6069
+/* LogError: KERNEL ... */
+#define ERR_GALLOC 0x0001
+#define ERR_GREALLOC 0x0002
+#define ERR_GLOCK 0x0003
+#define ERR_LALLOC 0x0004
+#define ERR_LREALLOC 0x0005
+#define ERR_LLOCK 0x0006
+#define ERR_ALLOCRES 0x0007
+#define ERR_LOCKRES 0x0008
+#define ERR_LOADMODULE 0x0009
+/* ... USER ... */
+#define ERR_CREATEDLG 0x0040
+#define ERR_CREATEDLG2 0x0041
+#define ERR_REGISTERCLASS 0x0042
+#define ERR_DCBUSY 0x0043
+#define ERR_CREATEWND 0x0044
+#define ERR_STRUCEXTRA 0x0045
+#define ERR_LOADSTR 0x0046
+#define ERR_LOADMENU 0x0047
+#define ERR_NESTEDBEGINPAINT 0x0048
+#define ERR_BADINDEX 0x0049
+#define ERR_CREATEMENU 0x004A
+/* ... and GDI. */
+#define ERR_CREATEDC 0x0080
+#define ERR_CREATEMETA 0x0081
+#define ERR_DELOBJSELECTED 0x0082
+#define ERR_SELBITMAP 0x0083
 #if WINVER >= 0x030A && !defined(NOLOGERROR)
 void WINAPI LogError(UINT, void FAR *);
 void WINAPI LogParamError(UINT, FARPROC, void FAR *);
@@ -734,6 +922,13 @@ typedef MSG FAR *LPMSG;
 #define WM_NCMBUTTONDBLCLK 0x00A9
 #define WM_KEYFIRST 0x0100
 #define WM_KEYDOWN 0x0100
+/* The flags in the high word of lParam of the keyboard messages. */
+#define KF_EXTENDED 0x0100
+#define KF_DLGMODE 0x0800
+#define KF_MENUMODE 0x1000
+#define KF_ALTDOWN 0x2000
+#define KF_REPEAT 0x4000
+#define KF_UP 0x8000
 #define WM_KEYUP 0x0101
 #define WM_CHAR 0x0102
 #define WM_DEADCHAR 0x0103
@@ -822,6 +1017,8 @@ typedef MSG FAR *LPMSG;
 #define SW_OTHERZOOM 2
 #define SW_PARENTOPENING 3
 #define SW_OTHERUNZOOM 4
+#define SW_OTHERMAXIMIZED SW_OTHERZOOM
+#define SW_OTHERRESTORED SW_OTHERUNZOOM
 /* WM_NCHITTEST. */
 #define HTERROR (-2)
 #define HTTRANSPARENT (-1)
@@ -853,6 +1050,7 @@ typedef MSG FAR *LPMSG;
 #define MA_ACTIVATE 1
 #define MA_ACTIVATEANDEAT 2
 #define MA_NOACTIVATE 3
+#define MA_NOACTIVATEANDEAT 4
 /* Mouse message wParam. */
 #define MK_LBUTTON 0x0001
 #define MK_RBUTTON 0x0002
@@ -905,6 +1103,18 @@ BOOL WINAPI TranslateMessage(const MSG FAR *);
 LONG WINAPI DispatchMessage(const MSG FAR *);
 BOOL WINAPI PostMessage(HWND, UINT, WPARAM, LPARAM);
 LRESULT WINAPI SendMessage(HWND, UINT, WPARAM, LPARAM);
+#if WINVER >= 0x030A
+/* For debuggers (Windows 3.1). */
+BOOL WINAPI QuerySendMessage(HANDLE, HANDLE, HANDLE, LPMSG);
+BOOL WINAPI LockInput(HANDLE, HWND, BOOL);
+LONG WINAPI GetSystemDebugState(void);
+#endif
+/* GetSystemDebugState. */
+#define SDS_MENU 0x0001
+#define SDS_SYSMODAL 0x0002
+#define SDS_NOTASKQUEUE 0x0004
+#define SDS_DIALOG 0x0008
+#define SDS_TASKLOCKED 0x0010
 BOOL WINAPI PostAppMessage(HTASK, UINT, WPARAM, LPARAM);
 void WINAPI PostQuitMessage(int);
 void WINAPI WaitMessage(void);
@@ -954,6 +1164,9 @@ typedef WNDCLASS NEAR *PWNDCLASS;
 typedef WNDCLASS NEAR *NPWNDCLASS;
 typedef WNDCLASS FAR *LPWNDCLASS;
 typedef const WNDCLASS FAR *LPCWNDCLASS;
+
+/* The class of dialog boxes. */
+#define WC_DIALOG (MAKEINTATOM(0x8002))
 
 ATOM WINAPI RegisterClass(const WNDCLASS FAR *);
 #if WINVER >= 0x0300
@@ -1064,6 +1277,8 @@ LONG WINAPI SetClassLong(HWND, int, LONG);
 #define SWP_HIDEWINDOW 0x0080
 #define SWP_NOCOPYBITS 0x0100
 #define SWP_NOOWNERZORDER 0x0200
+#define SWP_NOSENDCHANGING 0x0400
+#define SWP_DEFERERASE 0x2000
 #define SWP_NOREPOSITION SWP_NOOWNERZORDER
 #define HWND_DESKTOP ((HWND)0)
 #define HWND_TOP ((HWND)0)
@@ -1166,6 +1381,7 @@ typedef struct tagWINDOWPLACEMENT {
   POINT ptMaxPosition;
   RECT rcNormalPosition;
 } WINDOWPLACEMENT;
+typedef WINDOWPLACEMENT *PWINDOWPLACEMENT;
 typedef WINDOWPLACEMENT FAR *LPWINDOWPLACEMENT;
 
 typedef struct tagPAINTSTRUCT {
@@ -1467,6 +1683,9 @@ DWORD WINAPI GetTimerResolution(void);
 #define EM_GETFIRSTVISIBLELINE (WM_USER + 30)
 #define EM_SETREADONLY (WM_USER + 31)
 #define EM_SETWORDBREAKPROC (WM_USER + 32)
+/* Old edit control messages (Windows 3.0 SDK). */
+#define EM_SETFONT (WM_USER + 19)
+#define EM_SETWORDBREAK (WM_USER + 26)
 #define EM_GETWORDBREAKPROC (WM_USER + 33)
 #define EM_GETPASSWORDCHAR (WM_USER + 34)
 #define WB_LEFT 0
@@ -1507,6 +1726,7 @@ DWORD WINAPI GetTimerResolution(void);
 #define LB_OKAY 0
 #define LB_ERR (-1)
 #define LB_ERRSPACE (-2)
+#define LB_CTLCODE 0L
 #define LBN_ERRSPACE (-2)
 #define LBN_SELCHANGE 1
 #define LBN_DBLCLK 2
@@ -1672,6 +1892,7 @@ typedef struct tagMEASUREITEMSTRUCT {
   UINT itemHeight;
   DWORD itemData;
 } MEASUREITEMSTRUCT;
+typedef MEASUREITEMSTRUCT NEAR *PMEASUREITEMSTRUCT;
 typedef MEASUREITEMSTRUCT FAR *LPMEASUREITEMSTRUCT;
 
 typedef struct tagDRAWITEMSTRUCT {
@@ -1685,6 +1906,7 @@ typedef struct tagDRAWITEMSTRUCT {
   RECT rcItem;
   DWORD itemData;
 } DRAWITEMSTRUCT;
+typedef DRAWITEMSTRUCT NEAR *PDRAWITEMSTRUCT;
 typedef DRAWITEMSTRUCT FAR *LPDRAWITEMSTRUCT;
 
 typedef struct tagDELETEITEMSTRUCT {
@@ -1694,6 +1916,7 @@ typedef struct tagDELETEITEMSTRUCT {
   HWND hwndItem;
   DWORD itemData;
 } DELETEITEMSTRUCT;
+typedef DELETEITEMSTRUCT NEAR *PDELETEITEMSTRUCT;
 typedef DELETEITEMSTRUCT FAR *LPDELETEITEMSTRUCT;
 
 typedef struct tagCOMPAREITEMSTRUCT {
@@ -1705,6 +1928,7 @@ typedef struct tagCOMPAREITEMSTRUCT {
   UINT itemID2;
   DWORD itemData2;
 } COMPAREITEMSTRUCT;
+typedef COMPAREITEMSTRUCT NEAR *PCOMPAREITEMSTRUCT;
 typedef COMPAREITEMSTRUCT FAR *LPCOMPAREITEMSTRUCT;
 
 typedef struct tagCLIENTCREATESTRUCT {
@@ -1918,6 +2142,64 @@ HCURSOR WINAPI CopyCursor(HINSTANCE, HCURSOR);
 #define IDI_QUESTION MAKEINTRESOURCE(32514)
 #define IDI_EXCLAMATION MAKEINTRESOURCE(32515)
 #define IDI_ASTERISK MAKEINTRESOURCE(32516)
+
+/* The bitmaps, cursors and icons of the display driver, for LoadBitmap,
+ * LoadCursor and LoadIcon with a NULL instance. Define OEMRESOURCE to get
+ * them. */
+#ifdef OEMRESOURCE
+#define OBM_CLOSE 32754
+#define OBM_UPARROW 32753
+#define OBM_DNARROW 32752
+#define OBM_RGARROW 32751
+#define OBM_LFARROW 32750
+#define OBM_REDUCE 32749
+#define OBM_ZOOM 32748
+#define OBM_RESTORE 32747
+#define OBM_REDUCED 32746
+#define OBM_ZOOMD 32745
+#define OBM_RESTORED 32744
+#define OBM_UPARROWD 32743
+#define OBM_DNARROWD 32742
+#define OBM_RGARROWD 32741
+#define OBM_LFARROWD 32740
+#define OBM_MNARROW 32739
+#define OBM_COMBO 32738
+#define OBM_UPARROWI 32737
+#define OBM_DNARROWI 32736
+#define OBM_RGARROWI 32735
+#define OBM_LFARROWI 32734
+#define OBM_OLD_CLOSE 32767
+#define OBM_SIZE 32766
+#define OBM_OLD_UPARROW 32765
+#define OBM_OLD_DNARROW 32764
+#define OBM_OLD_RGARROW 32763
+#define OBM_OLD_LFARROW 32762
+#define OBM_BTSIZE 32761
+#define OBM_CHECK 32760
+#define OBM_CHECKBOXES 32759
+#define OBM_BTNCORNERS 32758
+#define OBM_OLD_REDUCE 32757
+#define OBM_OLD_ZOOM 32756
+#define OBM_OLD_RESTORE 32755
+#define OCR_NORMAL 32512
+#define OCR_IBEAM 32513
+#define OCR_WAIT 32514
+#define OCR_CROSS 32515
+#define OCR_UP 32516
+#define OCR_SIZE 32640
+#define OCR_ICON 32641
+#define OCR_SIZENWSE 32642
+#define OCR_SIZENESW 32643
+#define OCR_SIZEWE 32644
+#define OCR_SIZENS 32645
+#define OCR_SIZEALL 32646
+#define OCR_ICOCUR 32647
+#define OIC_SAMPLE 32512
+#define OIC_HAND 32513
+#define OIC_QUES 32514
+#define OIC_BANG 32515
+#define OIC_NOTE 32516
+#endif /* OEMRESOURCE */
 
 /* Message boxes. */
 #define MB_OK 0x0000
@@ -2147,6 +2429,10 @@ DWORD WINAPI OemKeyScan(UINT);
 #define WH_DEBUG 9
 #define WH_SHELL 10
 #define HC_ACTION 0
+/* Old hook codes (Windows 3.0 SDK, for DefHookProc). */
+#define HC_GETLPLPFN (-3)
+#define HC_LPLPFNNEXT (-2)
+#define HC_LPFNNEXT (-1)
 #define HC_GETNEXT 1
 #define HC_SKIP 2
 #define HC_NOREM 3
@@ -2183,6 +2469,8 @@ typedef struct tagEVENTMSG {
   UINT paramH;
   DWORD time;
 } EVENTMSG;
+typedef EVENTMSG NEAR *NPEVENTMSG;
+typedef EVENTMSG *PEVENTMSG;
 typedef EVENTMSG FAR *LPEVENTMSG;
 typedef struct tagCWPSTRUCT {
   LPARAM lParam;
@@ -2268,6 +2556,28 @@ BOOL WINAPI WinHelp(HWND, LPCSTR, UINT, DWORD);
 #define HELP_PARTIALKEY 0x0105
 #define HELP_MULTIKEY 0x0201
 #define HELP_SETWINPOS 0x0203
+
+#ifndef RC_INVOKED
+/* HELP_MULTIKEY: a keyword of an alternative keyword table. */
+typedef struct tagMULTIKEYHELP {
+  UINT mkSize;
+  BYTE mkKeylist;
+  BYTE szKeyphrase[1];
+} MULTIKEYHELP;
+
+/* HELP_SETWINPOS: the size and position of a help window. */
+typedef struct {
+  int wStructSize;
+  int x;
+  int y;
+  int dx;
+  int dy;
+  int wMax;
+  char rgchMember[2];
+} HELPWININFO;
+typedef HELPWININFO NEAR *PHELPWININFO;
+typedef HELPWININFO FAR *LPHELPWININFO;
+#endif
 
 #define SM_CXSCREEN 0
 #define SM_CYSCREEN 1
@@ -2432,6 +2742,7 @@ BOOL WINAPI WinHelp(HWND, LPCSTR, UINT, DWORD);
 #define EV_DSRS 0x0800
 #define EV_RLSDS 0x1000
 #define EV_RingTe 0x2000
+#define EV_RINGTE EV_RingTe
 #define SETXOFF 1
 #define SETXON 2
 #define SETRTS 3
@@ -2598,6 +2909,8 @@ typedef struct tagDRVCONFIGINFO {
   LPCSTR lpszDCISectionName;
   LPCSTR lpszDCIAliasName;
 } DRVCONFIGINFO;
+typedef DRVCONFIGINFO NEAR *NPDRVCONFIGINFO;
+typedef DRVCONFIGINFO *PDRVCONFIGINFO;
 typedef DRVCONFIGINFO FAR *LPDRVCONFIGINFO;
 
 typedef struct tagDRIVERINFOSTRUCT {
@@ -2937,6 +3250,7 @@ typedef struct tagLOGPEN {
   POINT lopnWidth;
   COLORREF lopnColor;
 } LOGPEN;
+typedef LOGPEN NEAR *NPLOGPEN;
 typedef LOGPEN NEAR *PLOGPEN;
 typedef LOGPEN FAR *LPLOGPEN;
 
@@ -2945,10 +3259,13 @@ typedef struct tagLOGBRUSH {
   COLORREF lbColor;
   int lbHatch;
 } LOGBRUSH;
+typedef LOGBRUSH NEAR *NPLOGBRUSH;
 typedef LOGBRUSH NEAR *PLOGBRUSH;
 typedef LOGBRUSH FAR *LPLOGBRUSH;
 typedef LOGBRUSH PATTERN;
 typedef PATTERN FAR *LPPATTERN;
+typedef PATTERN NEAR *NPPATTERN;
+typedef PATTERN *PPATTERN;
 
 typedef struct tagLOGFONT {
   int lfHeight;
@@ -2966,6 +3283,7 @@ typedef struct tagLOGFONT {
   BYTE lfPitchAndFamily;
   char lfFaceName[LF_FACESIZE];
 } LOGFONT;
+typedef LOGFONT NEAR *NPLOGFONT;
 typedef LOGFONT NEAR *PLOGFONT;
 typedef LOGFONT FAR *LPLOGFONT;
 
@@ -2998,6 +3316,7 @@ typedef struct tagTEXTMETRIC {
   int tmDigitizedAspectX;
   int tmDigitizedAspectY;
 } TEXTMETRIC;
+typedef TEXTMETRIC NEAR *NPTEXTMETRIC;
 typedef TEXTMETRIC NEAR *PTEXTMETRIC;
 typedef TEXTMETRIC FAR *LPTEXTMETRIC;
 
@@ -3027,6 +3346,8 @@ typedef struct tagNEWTEXTMETRIC {
   UINT ntmCellHeight;
   UINT ntmAvgWidth;
 } NEWTEXTMETRIC;
+typedef NEWTEXTMETRIC NEAR *NPNEWTEXTMETRIC;
+typedef NEWTEXTMETRIC *PNEWTEXTMETRIC;
 typedef NEWTEXTMETRIC FAR *LPNEWTEXTMETRIC;
 
 typedef struct tagPANOSE {
@@ -3041,6 +3362,7 @@ typedef struct tagPANOSE {
   BYTE bMidline;
   BYTE bXHeight;
 } PANOSE;
+typedef PANOSE FAR *LPPANOSE;
 
 typedef struct tagOUTLINETEXTMETRIC {
   UINT otmSize;
@@ -3103,6 +3425,7 @@ typedef struct tagFIXED {
   UINT fract;
   int value;
 } FIXED;
+typedef FIXED FAR *LPFIXED;
 typedef struct tagMAT2 {
   FIXED eM11;
   FIXED eM12;
@@ -3145,6 +3468,7 @@ typedef struct tagBITMAP {
   BYTE bmBitsPixel;
   void FAR *bmBits;
 } BITMAP;
+typedef BITMAP NEAR *NPBITMAP;
 typedef BITMAP NEAR *PBITMAP;
 typedef BITMAP FAR *LPBITMAP;
 
@@ -3153,6 +3477,7 @@ typedef struct tagRGBTRIPLE {
   BYTE rgbtGreen;
   BYTE rgbtRed;
 } RGBTRIPLE;
+typedef RGBTRIPLE FAR *LPRGBTRIPLE;
 typedef struct tagRGBQUAD {
   BYTE rgbBlue;
   BYTE rgbGreen;
@@ -3168,11 +3493,13 @@ typedef struct tagBITMAPCOREHEADER {
   WORD bcPlanes;
   WORD bcBitCount;
 } BITMAPCOREHEADER;
+typedef BITMAPCOREHEADER *PBITMAPCOREHEADER;
 typedef BITMAPCOREHEADER FAR *LPBITMAPCOREHEADER;
 typedef struct tagBITMAPCOREINFO {
   BITMAPCOREHEADER bmciHeader;
   RGBTRIPLE bmciColors[1];
 } BITMAPCOREINFO;
+typedef BITMAPCOREINFO *PBITMAPCOREINFO;
 typedef BITMAPCOREINFO FAR *LPBITMAPCOREINFO;
 
 typedef struct tagBITMAPINFOHEADER {
@@ -3188,11 +3515,13 @@ typedef struct tagBITMAPINFOHEADER {
   DWORD biClrUsed;
   DWORD biClrImportant;
 } BITMAPINFOHEADER;
+typedef BITMAPINFOHEADER *PBITMAPINFOHEADER;
 typedef BITMAPINFOHEADER FAR *LPBITMAPINFOHEADER;
 typedef struct tagBITMAPINFO {
   BITMAPINFOHEADER bmiHeader;
   RGBQUAD bmiColors[1];
 } BITMAPINFO;
+typedef BITMAPINFO *PBITMAPINFO;
 typedef BITMAPINFO FAR *LPBITMAPINFO;
 
 typedef struct tagBITMAPFILEHEADER {
@@ -3202,6 +3531,7 @@ typedef struct tagBITMAPFILEHEADER {
   UINT bfReserved2;
   DWORD bfOffBits;
 } BITMAPFILEHEADER;
+typedef BITMAPFILEHEADER *PBITMAPFILEHEADER;
 typedef BITMAPFILEHEADER FAR *LPBITMAPFILEHEADER;
 
 typedef struct tagPALETTEENTRY {
@@ -3216,18 +3546,21 @@ typedef struct tagLOGPALETTE {
   WORD palNumEntries;
   PALETTEENTRY palPalEntry[1];
 } LOGPALETTE;
+typedef LOGPALETTE NEAR *NPLOGPALETTE;
 typedef LOGPALETTE NEAR *PLOGPALETTE;
 typedef LOGPALETTE FAR *LPLOGPALETTE;
 
 typedef struct tagHANDLETABLE {
   HGDIOBJ objectHandle[1];
 } HANDLETABLE;
+typedef HANDLETABLE *PHANDLETABLE;
 typedef HANDLETABLE FAR *LPHANDLETABLE;
 typedef struct tagMETARECORD {
   DWORD rdSize;
   UINT rdFunction;
   UINT rdParm[1];
 } METARECORD;
+typedef METARECORD *PMETARECORD;
 typedef METARECORD FAR *LPMETARECORD;
 typedef struct tagMETAFILEPICT {
   int mm;
@@ -3268,6 +3601,8 @@ typedef struct tagDEVMODE {
   int dmYResolution;
   int dmTTOption;
 } DEVMODE;
+typedef DEVMODE NEAR *NPDEVMODE;
+typedef DEVMODE *PDEVMODE;
 typedef DEVMODE FAR *LPDEVMODE;
 
 typedef struct tagDOCINFO {
@@ -3315,6 +3650,8 @@ UINT WINAPI GetBoundsRect(HDC, RECT FAR *, UINT);
 #endif
 
 /* Coordinates. */
+/* (a * b) / c, with a 32-bit product, rounded. */
+int WINAPI MulDiv(int, int, int);
 int WINAPI SetMapMode(HDC, int);
 int WINAPI GetMapMode(HDC);
 DWORD WINAPI SetWindowOrg(HDC, int, int);
@@ -3575,6 +3912,11 @@ int WINAPI SetAbortProc(HDC, ABORTPROC);
 BOOL WINAPI QueryAbort(HDC, int);
 int WINAPI GetEnvironment(LPCSTR, void FAR *, UINT);
 int WINAPI SetEnvironment(LPCSTR, const void FAR *, UINT);
+#if WINVER >= 0x030A
+/* Give a file to the Print Manager: the printer, the port, the job name
+ * and the file. */
+HANDLE WINAPI SpoolFile(LPSTR, LPSTR, LPSTR, LPSTR);
+#endif
 #endif /* NOGDI */
 #endif /* RC_INVOKED */
 
@@ -3643,6 +3985,9 @@ int WINAPI SetEnvironment(LPCSTR, const void FAR *, UINT);
 #define TRANSFORM_CTM 4107
 #define SET_CLIP_BOX 4108
 #define SET_BOUNDS 4109
+#define GETFACENAME 513
+#define MOUSETRAILS 39
+#define GETSETSCREENPARAMS 3072
 #define SP_NOTREPORTED 0x4000
 #define SP_ERROR (-1)
 #define SP_APPABORT (-2)
@@ -3723,6 +4068,14 @@ int WINAPI SetEnvironment(LPCSTR, const void FAR *, UINT);
 #define META_CREATEBITMAPINDIRECT 0x02FD
 #define META_CREATEBITMAP 0x06FE
 #define META_CREATEREGION 0x06FF
+/* Windows 3.1 records. */
+#define META_EXTFLOODFILL 0x0548
+#define META_RESETDC 0x014C
+#define META_STARTDOC 0x014D
+#define META_STARTPAGE 0x004F
+#define META_ENDPAGE 0x0050
+#define META_ABORTDOC 0x0052
+#define META_ENDDOC 0x005E
 
 /****************************************************************************/
 
@@ -3731,6 +4084,10 @@ int WINAPI SetEnvironment(LPCSTR, const void FAR *, UINT);
  * the program has no main(). */
 int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int);
 #endif
+
+/* The argument of the WEP (exit procedure) of a DLL. */
+#define WEP_SYSTEM_EXIT 1
+#define WEP_FREE_DLL 0
 
 #ifdef __cplusplus
 }

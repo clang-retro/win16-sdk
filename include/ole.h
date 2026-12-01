@@ -144,6 +144,26 @@ typedef LONG LHSERVER;
 typedef LONG LHSERVERDOC;
 typedef LONG LHCLIENTDOC;
 
+/* Old names (Windows 3.1 SDK). */
+#define OLE_CONST const
+#define OLE_LPCSTR LPCSTR
+typedef HANDLE HOBJECT;
+
+/* The target device of an object (OleSetTargetDevice): the strings and
+ * the DEVMODE are in otdData, at the offsets that the other fields
+ * give. */
+typedef struct _OLETARGETDEVICE {
+  UINT otdDeviceNameOffset;
+  UINT otdDriverNameOffset;
+  UINT otdPortNameOffset;
+  UINT otdExtDevmodeOffset;
+  UINT otdExtDevmodeSize;
+  UINT otdEnvironmentOffset;
+  UINT otdEnvironmentSize;
+  BYTE otdData[1];
+} OLETARGETDEVICE;
+typedef OLETARGETDEVICE FAR *LPOLETARGETDEVICE;
+
 typedef struct _OLEOBJECT FAR *LPOLEOBJECT;
 typedef struct _OLECLIENT FAR *LPOLECLIENT;
 typedef struct _OLESTREAM FAR *LPOLESTREAM;

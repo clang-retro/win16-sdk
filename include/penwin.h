@@ -829,6 +829,8 @@ typedef struct tagRECTL {
 #define CWR_HEDIT 0x0080
 #define CWR_KEYBOARD 0x0100
 #define CWR_BOXES 0x0200
+/* Kana-kanji conversion in the correction dialog (Japanese Pen Windows). */
+#define CWR_KKCONVERT 0x0020
 
 #define CWRK_DEFAULT 0
 #define CWRK_BASIC 1
@@ -1005,6 +1007,15 @@ typedef struct tagRECTL {
 #define HE_SETBOXLAYOUT 21
 #define HE_ENABLEALTLIST 40
 #define HE_SHOWALTLIST 41
+/* Kana-kanji conversion in an hedit control (Japanese Pen Windows). */
+#define HE_KKCONVERT 30
+#define HE_GETKKCONVERT 31
+#define HE_CANCELKKCONVERT 32
+#define HE_FIXKKCONVERT 33
+/* HE_KKCONVERT: the kind of conversion. */
+#define HEKK_DEFAULT 0
+#define HEKK_CONVERT 1
+#define HEKK_CANDIDATE 2
 #define HE_HIDEALTLIST 42
 #ifndef JAPAN
 #define HE_GETLENSTYPE 43
@@ -1019,6 +1030,7 @@ typedef struct tagRECTL {
 #define HN_ENDREC 4
 #define HN_DELAYEDRECOGFAIL 5
 #define HN_RESULT 20
+#define HN_ENDKKCONVERT 30
 #define HN_BEGINDIALOG 40
 
 #define HN_ENDDIALOG 41
@@ -1227,6 +1239,30 @@ typedef struct tagRECTL {
 #define FIsVKey(syv) (HIWORD((syv))==SYVHI_VKEY)
 
 #define ChSyvToAnsi(syv) ((BYTE) (LOBYTE(LOWORD((syv)))))
+
+/* The application gestures: a circle round a letter, upper case
+ * (SYV_CIRCLEUPA to SYV_CIRCLEUPZ) or lower case (SYV_CIRCLELOA to
+ * SYV_CIRCLELOZ). */
+#define FIsLoAppGesture(syv) ((syv) >= SYV_CIRCLELOA && (syv) <= SYV_CIRCLELOZ)
+#define FIsUpAppGesture(syv) ((syv) >= SYV_CIRCLEUPA && (syv) <= SYV_CIRCLEUPZ)
+#define FIsAppGesture(syv) (FIsUpAppGesture(syv) || FIsLoAppGesture(syv))
+#define SyvAppGestureFromLoAnsi(ansi) ((DWORD)(BYTE)(ansi) - 'a' + SYV_CIRCLELOA)
+#define SyvAppGestureFromUpAnsi(ansi) ((DWORD)(BYTE)(ansi) - 'A' + SYV_CIRCLEUPA)
+#define AnsiFromSyvAppGesture(syv) \
+  ChSyvToAnsi((syv) - (FIsUpAppGesture(syv) ? SYV_CIRCLEUPA - (SYV)'A' \
+                                            : SYV_CIRCLELOA - (SYV)'a'))
+
+/* The kinds of result of a gesture (RCRESULT wResultsType). */
+#define MAP_GESTOGES (RCRT_GESTURE | RCRT_GESTURETRANSLATED)
+#define MAP_GESTOVKEYS (RCRT_GESTURETOKEYS | RCRT_ALREADYPROCESSED)
+#define IsGestureToGesture(lprcresult) \
+  (((lprcresult)->wResultsType & MAP_GESTOGES) == MAP_GESTOGES)
+#define IsGestureToVkeys(lprcresult) \
+  (((lprcresult)->wResultsType & MAP_GESTOVKEYS) == MAP_GESTOVKEYS)
+#define SetAlreadyProcessed(lprcresult) \
+  ((lprcresult)->wResultsType = \
+       ((lprcresult)->wResultsType & ~RCRT_GESTURETOKEYS) | \
+       RCRT_ALREADYPROCESSED)
 #define WSyvToKanji(syv) ((WORD) (LOWORD((syv))))
 #define SyvCharacterToSymbol(c) ((LONG)(unsigned char)(c) | 0x00010000)
 #define SyvKanjiToSymbol(c) ((LONG)(UINT)(c) | 0x00030000)
@@ -1740,6 +1776,9 @@ typedef struct tagRECTL {
 #endif
   BOOL WINAPI GetPenAsyncState(UINT);
   BOOL WINAPI IsPenEvent(UINT,LONG);
+  /* Make the edit controls of the program pen controls (hedit). */
+  VOID WINAPI RegisterPenApp(UINT,BOOL);
+  UINT WINAPI IsPenAware(VOID);
 #endif
 
 #ifndef NOPENHRC
