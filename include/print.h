@@ -170,6 +170,38 @@ int WINAPI CloseJob(HPJOB hJob);
 int WINAPI DeleteJob(HPJOB hJob, int nDummy);
 int WINAPI WriteDialog(HPJOB hJob, LPSTR lpMsg, int nFlags);
 DWORD WINAPI GetSpoolJob(int nOption, LPSTR lpData);
+#if WINVER >= 0x030A
+int WINAPI DeleteSpoolPage(HPJOB hJob);
+#endif
+
+/* Priority queues of GDI, for printer drivers: each entry has a key and
+ * a value. */
+DECLARE_HANDLE(HPQ);
+HPQ WINAPI CreatePQ(int);
+int WINAPI MinPQ(HPQ);
+int WINAPI ExtractPQ(HPQ);
+int WINAPI InsertPQ(HPQ, int, int);
+int WINAPI SizePQ(HPQ, int);
+void WINAPI DeletePQ(HPQ);
+#define PQERROR (-1)
+
+/* The BANDINFO escape. */
+typedef struct tagBANDINFOSTRUCT {
+  BOOL fGraphics;
+  BOOL fText;
+  RECT rcGraphics;
+} BANDINFOSTRUCT, FAR *LPBI;
+
+/* The GETSETSCREENPARAMS escape: the halftone screen. */
+typedef struct tagSCREENPARAMS {
+  int angle;
+  int frequency;
+} SCREENPARAMS;
+
+/* Other names of the printer drivers. */
+#define PTTYPE POINT
+#define CCHPAPERNAME 64
+#define USA_COUNTRYCODE 1
 
 #ifdef __cplusplus
 }

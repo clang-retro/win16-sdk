@@ -20,7 +20,8 @@ It measures five areas:
    the empty guard macros), that our headers define (as a macro, a
    function or a typedef).
  * Imports: each entry of the import libraries (module and ordinal, or
-   module and name), that lib/windows.lnk has.
+   module and name), that lib/windows.lnk has. WEP is not counted,
+   because each DLL exports its own WEP.
 
 The completeness is the mean of the five percentages. The script uses
 the same text scanner for the reference and for our headers, so that the
@@ -28,6 +29,7 @@ two counts agree.
 """
 import argparse
 import glob
+import math
 import os
 import re
 import struct
@@ -151,6 +153,10 @@ def scan_header(path):
         stmt = " ".join(stmt.split())
         if not stmt:
             continue
+        m = re.match(r"DECLARE_HANDLE(?:32)?\s*\(\s*(\w+)\s*\)$", stmt)
+        if m:
+            types.add(m.group(1))
+            continue
         if re.match(r"typedef\b", stmt):
             types |= typedef_names(stmt)
             continue
@@ -260,6 +266,12 @@ def pct(have, total):
     return 100.0 * have / total if total else 100.0
 
 
+def show(value):
+    """Return the percentage VALUE as text, rounded down to 0.1, so that
+    the text shows 100% only when nothing is missing."""
+    return "%.1f%%" % (math.floor(value * 10) / 10)
+
+
 def measure(ref):
     """Measure the SDK against the reference SDK directory REF.
 
@@ -304,6 +316,9 @@ def measure(ref):
     ref_imps = set()
     for lib in sorted(glob.glob(os.path.join(ref, "LIB", "*.[Ll][Ii][Bb]"))):
         for module, ordinal, name in omf_imports(lib):
+            # Each DLL exports its own WEP. It is not an import.
+            if norm_name(name) == "WEP":
+                continue
             ref_imps.add((module, ordinal, norm_name(name)))
     mine = our_imports()
     got, miss = 0, []
@@ -337,18 +352,18 @@ def main():
         print("| Area | Have | Reference | Percent |")
         print("| --- | ---: | ---: | ---: |")
         for name, h, t in areas:
-            print("| %s | %d | %d | %.0f%% |" % (name, h, t, pct(h, t)))
-        print("| **Completeness** | | | **%.0f%%** |" % total)
+            print("| %s | %d | %d | %s |" % (name, h, t, show(pct(h, t))))
+        print("| **Completeness** | | | **%s** |" % show(total))
         print()
         print("| Reference header | Functions we have | Functions | Percent |")
         print("| --- | ---: | ---: | ---: |")
         for name, h, t in per_header:
-            print("| `%s` | %d | %d | %.0f%% |" % (name.upper(), h, t,
-                                                   pct(h, t)))
+            print("| `%s` | %d | %d | %s |" % (name.upper(), h, t,
+                                               show(pct(h, t))))
     else:
         for name, h, t in areas:
-            print("%-22s %5d / %5d  %5.1f%%" % (name, h, t, pct(h, t)))
-        print("%-22s %22.1f%%" % ("Completeness", total))
+            print("%-22s %5d / %5d  %6s" % (name, h, t, show(pct(h, t))))
+        print("%-22s %22s" % ("Completeness", show(total)))
     if args.missing:
         for name, names in missing.items():
             print("\n## %s not in the SDK (%d)\n" % (name, len(names)))

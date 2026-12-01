@@ -19,6 +19,13 @@ extern "C" {
 #define VS_VERSION_INFO 1
 #define VS_USER_DEFINED 100
 
+/* A resource ID: a number in a resource script, MAKEINTRESOURCE in C. */
+#ifdef RC_INVOKED
+#define ID(id) id
+#else
+#define ID(id) MAKEINTRESOURCE(id)
+#endif
+
 #define VS_FFI_SIGNATURE 0xFEEF04BDL
 #define VS_FFI_STRUCVERSION 0x00010000L
 #define VS_FFI_FILEFLAGSMASK 0x0000003FL
@@ -63,6 +70,7 @@ extern "C" {
 #define VFT2_DRV_SYSTEM 0x00000007L
 #define VFT2_DRV_INSTALLABLE 0x00000008L
 #define VFT2_DRV_SOUND 0x00000009L
+#define VFT2_DRV_COMM 0x0000000AL
 #define VFT2_FONT_RASTER 0x00000001L
 #define VFT2_FONT_VECTOR 0x00000002L
 #define VFT2_FONT_TRUETYPE 0x00000003L
@@ -121,6 +129,11 @@ UINT WINAPI VerFindFile(UINT, LPCSTR, LPCSTR, LPCSTR, LPSTR, UINT FAR *,
 DWORD WINAPI VerInstallFile(UINT, LPCSTR, LPCSTR, LPCSTR, LPCSTR, LPCSTR,
                             LPSTR, UINT FAR *);
 UINT WINAPI VerLanguageName(UINT, LPSTR, UINT);
+/* In the static library ver.lib (see docs/libraries.md), not in VER.DLL:
+ * the Windows directory and the system directory, for installation
+ * programs. */
+UINT WINAPI GetWindowsDir(LPCSTR szAppDir, LPSTR lpBuffer, int nSize);
+UINT WINAPI GetSystemDir(LPCSTR szAppDir, LPSTR lpBuffer, int nSize);
 BOOL WINAPI VerQueryValue(const void FAR *, LPCSTR, void FAR *FAR *,
                           UINT FAR *);
 #endif

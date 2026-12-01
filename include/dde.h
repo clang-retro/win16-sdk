@@ -56,6 +56,26 @@ typedef struct tagDDEPOKE {
   BYTE Value[1];
 } DDEPOKE;
 
+/* Old structures of the DDE messages (Windows 2.x), with other bit
+ * positions: a link (WM_DDE_ADVISE) and an update (WM_DDE_DATA). */
+typedef struct tagDDELN {
+  WORD unused : 13;
+  WORD fRelease : 1;
+  WORD fDeferUpd : 1;
+  WORD fAckReq : 1;
+  short cfFormat;
+} DDELN;
+
+typedef struct tagDDEUP {
+  WORD unused : 12;
+  WORD fAck : 1;
+  WORD fRelease : 1;
+  WORD fReserved : 1;
+  WORD fAckReq : 1;
+  short cfFormat;
+  BYTE rgb[1];
+} DDEUP;
+
 #ifdef __cplusplus
 }
 #endif

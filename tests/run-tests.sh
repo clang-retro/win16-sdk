@@ -47,6 +47,20 @@ fi
 gui=
 [ -n "$NO_GUI" ] || [ -z "$DISPLAY" ] || gui=env
 
+# The CONTROL.INI password encoding of scrnsave.lib, on the host (HOSTCC,
+# default cc).
+hostcc=${HOSTCC:-cc}
+if command -v "$hostcc" >/dev/null 2>&1; then
+  if "$hostcc" -o pwenc-test "$tests/../pwenc-test.c" >pwenc-test.out 2>&1 &&
+     ./pwenc-test >>pwenc-test.out 2>&1 && grep -q "ALL PASSED" pwenc-test.out; then
+    pass=$((pass + 1))
+  else
+    fail=$((fail + 1))
+    echo "FAIL pwenc-test"
+    sed 's/^/    /' pwenc-test.out | head -20
+  fi
+fi
+
 run() {
   # run NAME COMMAND...: the output of a test, in NAME.out
   name=$1
@@ -86,6 +100,17 @@ for m in ${MODELS:-small medium compact large}; do
     # The sizes of the structures in the headers (checked when it builds).
     build "sizes-$t" $cc "$tests/sizes.c" -o "sizes-$t.exe" &&
       run "sizes-$t" "$WINE" "sizes-$t.exe"
+    # The global atoms, MulDiv, and the directory functions of ver.lib.
+    if [ -f "$SYSROOT/lib/win16/ver.lib" ]; then
+      build "sdklibs-$t" $cc "$tests/sdklibs.c" "$SYSROOT/lib/win16/ver.lib" \
+          -o "sdklibs-$t.exe" &&
+        run "sdklibs-$t" "$WINE" "sdklibs-$t.exe"
+    fi
+    # A screen saver with scrnsave.lib (built only: it needs a user).
+    if [ -f "$SYSROOT/lib/win16/$m/scrnsave.lib" ]; then
+      build "saver-$t" $cc "$tests/saver.c" "$SYSROOT/lib/win16/$m/scrnsave.lib" \
+          -o "saver-$t.scr" && pass=$((pass + 1))
+    fi
     # OLE 2: the task allocator, GUIDs, BSTRs and VARIANTs.
     build "ole-$t" $cc "$tests/ole.c" -o "ole-$t.exe" &&
       run "ole-$t" "$WINE" "ole-$t.exe"

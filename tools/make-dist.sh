@@ -8,8 +8,9 @@
 # and libraries that these build on:
 #   bin/win*.cfg                    the --config files of the Windows targets
 #   i8086-msdos/include/            the Windows headers (include/ here)
-#   i8086-msdos/lib/win16/          the import lists, vbapi.lib and the
-#                                   libraries of every memory model
+#   i8086-msdos/lib/win16/          the import lists, vbapi.lib, libw.lib,
+#                                   ver.lib and the libraries of every
+#                                   memory model (with scrnsave.lib)
 #   share/clang-retro/                ne-check.py, win16-imports.py,
 #                                   check-headers.py, docs/win16-README.md,
 #                                   docs/win16/*.md
@@ -33,6 +34,23 @@ cp "$here"/lib/*.lnk "$d/i8086-msdos/lib/win16/"
 "$pkg/bin/clang" --target=i8086-pc-win16 -c "$here/vbapi/vbapi.S" -o "$stage/vbapi.obj"
 rm -f "$d/i8086-msdos/lib/win16/vbapi.lib"
 "$pkg/bin/llvm-ar" rcs "$d/i8086-msdos/lib/win16/vbapi.lib" "$stage/vbapi.obj"
+# The code parts of LIBW.LIB and VER.LIB, and the screen saver library of
+# each memory model, from this checkout.
+for l in libw:profile ver:verdir; do
+  "$pkg/bin/clang" --target=i8086-pc-win16 -ffreestanding -Os \
+    -I"$here/include" -c "$here/libw/${l#*:}.c" -o "$stage/${l#*:}.obj"
+  rm -f "$d/i8086-msdos/lib/win16/${l%%:*}.lib"
+  "$pkg/bin/llvm-ar" rcs "$d/i8086-msdos/lib/win16/${l%%:*}.lib" \
+    "$stage/${l#*:}.obj"
+done
+for m in small medium compact large; do
+  [ -d "$d/i8086-msdos/lib/win16/$m" ] || continue
+  "$pkg/bin/clang" --target=i8086-pc-win16 -mcmodel=$m -ffreestanding -Os \
+    -I"$here/include" -c "$here/scrnsave/scrnsave.c" -o "$stage/scrnsave.obj"
+  rm -f "$d/i8086-msdos/lib/win16/$m/scrnsave.lib"
+  "$pkg/bin/llvm-ar" rcs "$d/i8086-msdos/lib/win16/$m/scrnsave.lib" \
+    "$stage/scrnsave.obj"
+done
 cp "$here/tools/ne-check.py" "$here/tools/win16-imports.py" \
   "$here/tools/check-headers.py" "$d/share/clang-retro/"
 cp "$here/README.md" "$d/share/clang-retro/docs/win16-README.md"

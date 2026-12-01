@@ -701,6 +701,26 @@ extern "C" {
 #define FORWARD_WM_CHANGECBCHAIN(hwnd, hwndRemove, hwndNext, fn) \
   (void)(fn)((hwnd), WM_CHANGECBCHAIN, (WPARAM)(HWND)(hwndRemove), MAKELPARAM((UINT)(HWND)(hwndNext), 0))
 
+/* void Cls_OnPaintClipboard(HWND hwnd, HWND hwndCBViewer, const PAINTSTRUCT FAR *lpPaintStruct)
+ * The low word of lParam is a handle of global memory with the
+ * PAINTSTRUCT. The forwarder gives the handle of the memory that
+ * lpPaintStruct points to. */
+#define HANDLE_WM_PAINTCLIPBOARD(hwnd, wParam, lParam, fn) \
+  ((fn)((hwnd), (HWND)(wParam), (const PAINTSTRUCT FAR *)GlobalLock((HGLOBAL)LOWORD(lParam))), \
+   GlobalUnlock((HGLOBAL)LOWORD(lParam)), 0L)
+#define FORWARD_WM_PAINTCLIPBOARD(hwnd, hwndCBViewer, lpPaintStruct, fn) \
+  (void)(fn)((hwnd), WM_PAINTCLIPBOARD, (WPARAM)(HWND)(hwndCBViewer), \
+             MAKELPARAM(LOWORD(GlobalHandle(SELECTOROF(lpPaintStruct))), 0))
+
+/* void Cls_OnSizeClipboard(HWND hwnd, HWND hwndCBViewer, const RECT FAR *lprc)
+ * The low word of lParam is a handle of global memory with the RECT. */
+#define HANDLE_WM_SIZECLIPBOARD(hwnd, wParam, lParam, fn) \
+  ((fn)((hwnd), (HWND)(wParam), (const RECT FAR *)GlobalLock((HGLOBAL)LOWORD(lParam))), \
+   GlobalUnlock((HGLOBAL)LOWORD(lParam)), 0L)
+#define FORWARD_WM_SIZECLIPBOARD(hwnd, hwndCBViewer, lprc, fn) \
+  (void)(fn)((hwnd), WM_SIZECLIPBOARD, (WPARAM)(HWND)(hwndCBViewer), \
+             MAKELPARAM(LOWORD(GlobalHandle(SELECTOROF(lprc))), 0))
+
 /* void Cls_OnHScrollClipboard(HWND hwnd, HWND hwndCBViewer, UINT code, int pos) */
 #define HANDLE_WM_HSCROLLCLIPBOARD(hwnd, wParam, lParam, fn) \
   ((fn)((hwnd), (HWND)(wParam), (UINT)LOWORD(lParam), (int)HIWORD(lParam)), 0L)

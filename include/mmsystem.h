@@ -118,6 +118,22 @@ typedef MMTIME FAR *LPMMTIME;
 typedef void(CALLBACK DRVCALLBACK)(HDRVR h, UINT uMessage, DWORD dwUser,
                                    DWORD dw1, DWORD dw2);
 typedef DRVCALLBACK FAR *LPDRVCALLBACK;
+
+/* The installable driver functions of MMSYSTEM. They do the same as
+ * OpenDriver, CloseDriver, SendDriverMessage, GetDriverModuleHandle and
+ * DefDriverProc of USER. */
+#if WINVER >= 0x030A
+LRESULT WINAPI DrvClose(HDRVR, LPARAM, LPARAM);
+HDRVR WINAPI DrvOpen(LPCSTR, LPCSTR, LPARAM);
+LRESULT WINAPI DrvSendMessage(HDRVR, UINT, LPARAM, LPARAM);
+HINSTANCE WINAPI DrvGetModuleHandle(HDRVR);
+LRESULT WINAPI DrvDefDriverProc(DWORD, HDRVR, UINT, LPARAM, LPARAM);
+#endif
+
+/* What a driver returns for DRV_CONFIGURE. */
+#define DRV_CANCEL DRVCNF_CANCEL
+#define DRV_OK DRVCNF_OK
+#define DRV_RESTART DRVCNF_RESTART
 #endif
 
 /* Manufacturer and product IDs. */
@@ -686,6 +702,7 @@ typedef MMCKINFO FAR *LPMMCKINFO;
 #define MMIO_UNICODEPROC 0x01000000
 #define MMIO_REMOVEPROC 0x00020000
 #define MMIO_FINDPROC 0x00040000
+#define MMIO_GLOBALPROC 0x10000000
 #define MMIO_FINDCHUNK 0x0010
 #define MMIO_FINDRIFF 0x0020
 #define MMIO_FINDLIST 0x0040
@@ -739,6 +756,8 @@ UINT WINAPI mmioDescend(HMMIO hmmio, MMCKINFO FAR *lpck,
                         const MMCKINFO FAR *lpckParent, UINT uFlags);
 UINT WINAPI mmioAscend(HMMIO hmmio, MMCKINFO FAR *lpck, UINT uFlags);
 UINT WINAPI mmioCreateChunk(HMMIO hmmio, MMCKINFO FAR *lpck, UINT uFlags);
+UINT WINAPI mmioRename(LPCSTR szFileName, LPCSTR szNewFileName,
+                       const MMIOINFO FAR *lpmmioinfo, DWORD dwRenameFlags);
 #endif
 #endif /* MMNOMMIO */
 
@@ -1467,6 +1486,16 @@ typedef MCI_OVLY_LOAD_PARMS FAR *LPMCI_OVLY_LOAD_PARMS;
 #define MCI_CDA_TRACK_AUDIO (MCI_CD_OFFSET + 0)
 #define MCI_CDA_TRACK_OTHER (MCI_CD_OFFSET + 1)
 #endif /* MMNOMCI */
+
+/* Display driver extensions for multimedia (DIB.DRV and the 3.1 drivers). */
+#ifndef C1_TRANSPARENT
+#define CAPS1 94
+#define C1_TRANSPARENT 0x0001
+#define NEWTRANSPARENT 3
+#define QUERYROPSUPPORT 40
+#endif
+#define SELECTDIB 41
+#define DIBINDEX(n) MAKELONG((n), 0x10FF)
 
 #ifdef __cplusplus
 }

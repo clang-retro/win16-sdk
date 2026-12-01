@@ -11,6 +11,9 @@
 extern "C" {
 #endif
 
+/* The calling convention of the LZ functions. */
+#define LZAPI WINAPI
+
 #define LZERROR_BADINHANDLE (-1)
 #define LZERROR_BADOUTHANDLE (-2)
 #define LZERROR_READ (-3)
