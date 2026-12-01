@@ -41,7 +41,6 @@ mkdir -p "$d/share/clang-retro/docs/win16"
 cp "$here"/docs/*.md "$d/share/clang-retro/docs/win16/"
 l=$d/share/licenses/win16-sdk
 cp "$here/LICENSE" "$l/LICENSE"
-cp "$here/LICENSE-Apache-2.0-WITH-LLVM-exception.txt" "$l/"
 cp "$here/NOTICE.md" "$l/NOTICE.md"
 for f in LLVM-LICENSE.TXT COPYING.picolibc; do
   [ -f "$pkg/share/licenses/$f" ] ||

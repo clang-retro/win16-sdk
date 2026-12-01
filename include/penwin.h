@@ -1,6 +1,6 @@
 /* penwin.h: Pen Windows (PENWIN.DLL), Windows for Pen Computing 1.0 on
  * Windows 3.1, and with PENVER 0x0200 the 16-bit API of Pen Services 2.0.
- * Written for clang-retro; AGPL-3.0-only, see the win16-sdk LICENSE.
+ * Written for clang-retro; Apache-2.0 WITH LLVM-exception, see the win16-sdk LICENSE.
  * The types and constants come from mingw-w64's penwin.h, which is in the
  * public domain (see NOTICE.md).
  *

@@ -1,6 +1,6 @@
 /* vbapi.S: the stubs of the Visual Basic API functions (vbapi.h), for
  * custom controls (VBX) and DLLs that Visual Basic loads.
- * Written for clang-retro; AGPL-3.0-only, see the win16-sdk LICENSE.
+ * Written for clang-retro; Apache-2.0 WITH LLVM-exception, see the win16-sdk LICENSE.
  *
  * The functions are not exports of a module. Visual Basic puts a far
  * pointer to its dispatcher at offset 0x20 of its stack segment, and the

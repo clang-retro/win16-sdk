@@ -1,6 +1,6 @@
 /* quickwin.h: the console window of a C program on 16-bit Windows (clang
  * -mquickwin), in the manner of Microsoft's QuickWin library. Written for
- * clang-retro; AGPL-3.0-only, see the win16-sdk LICENSE.
+ * clang-retro; Apache-2.0 WITH LLVM-exception, see the win16-sdk LICENSE.
  *
  * With -mquickwin, the standard input, output and error of a program with
  * main() go to a window. These functions control that window. */

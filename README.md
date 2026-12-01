@@ -8,7 +8,8 @@ The 16-bit Windows SDK lets you make programs and DLLs for Windows 1.x to
 [clang-retro/llvm](https://github.com/clang-retro/llvm). It has the
 Windows 3.1 SDK headers, the import lists of the Windows API, the scripts
 that build the Windows libraries into a DOS sysroot, and tests. We wrote
-the headers for clang-retro under the AGPL-3.0-only license.
+the headers for clang-retro under the Apache-2.0 WITH LLVM-exception
+license.
 [clang-retro/dos-sdk](https://github.com/clang-retro/dos-sdk) builds the
 DOS sysroot and the toolchain packages.
 
@@ -33,5 +34,6 @@ clang --target=i8086-pc-win16 --sysroot=<sysroot> -Os hello.c -o hello.exe
 
 ## License
 
-The SDK is under the GNU Affero General Public License, version 3 only.
+The SDK is under the Apache License v2.0 with LLVM Exceptions, the
+license of the LLVM Project.
 Refer to [LICENSE](LICENSE), [NOTICE.md](NOTICE.md) and [docs/license.md](docs/license.md).

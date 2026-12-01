@@ -1,6 +1,6 @@
 /* commdlg.h: the common dialogs (COMMDLG.DLL, Windows 3.1; it can be
  * shipped with programs for 3.0). Written for clang-retro from the published
- * API; AGPL-3.0-only, see the win16-sdk LICENSE. */
+ * API; Apache-2.0 WITH LLVM-exception, see the win16-sdk LICENSE. */
 #ifndef _COMMDLG_H
 #define _COMMDLG_H
 #define _INC_COMMDLG

@@ -1,7 +1,7 @@
 /* sqlext.h: the ODBC 2.0 extension API for 16-bit Windows (ODBC.DLL): the
  * level 1 and level 2 functions, the extended data types, and the options
  * of SQLGetInfo, SQLSetConnectOption and SQLSetStmtOption. Written for
- * clang-retro from the published API; AGPL-3.0-only, see the win16-sdk
+ * clang-retro from the published API; Apache-2.0 WITH LLVM-exception, see the win16-sdk
  * LICENSE. */
 #ifndef __SQLEXT
 #define __SQLEXT
