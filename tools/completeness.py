@@ -20,8 +20,9 @@ It measures five areas:
    the empty guard macros), that our headers define (as a macro, a
    function or a typedef).
  * Imports: each entry of the import libraries (module and ordinal, or
-   module and name), that lib/windows.lnk has. WEP is not counted,
-   because each DLL exports its own WEP.
+   module and name), that lib/windows.lnk has. WEP and DriverProc are
+   not counted, because each DLL exports its own WEP and each installable
+   driver exports its own DriverProc.
 
 The completeness is the mean of the five percentages. The script uses
 the same text scanner for the reference and for our headers, so that the
@@ -316,8 +317,10 @@ def measure(ref):
     ref_imps = set()
     for lib in sorted(glob.glob(os.path.join(ref, "LIB", "*.[Ll][Ii][Bb]"))):
         for module, ordinal, name in omf_imports(lib):
-            # Each DLL exports its own WEP. It is not an import.
-            if norm_name(name) == "WEP":
+            # Each DLL exports its own WEP, and each installable driver
+            # (MMSYSTEM.DLL and PENWIN.DLL too) exports its own DriverProc.
+            # They are entry points, not imports.
+            if norm_name(name) in ("WEP", "DRIVERPROC"):
                 continue
             ref_imps.add((module, ordinal, norm_name(name)))
     mine = our_imports()

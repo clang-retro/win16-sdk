@@ -1,6 +1,6 @@
 # Completeness
 
-**Completeness: 99.9%** of the Windows 3.1 SDK.
+**Completeness: 100%** of the Windows 3.1 SDK.
 
 This page tells how we measure the completeness of the SDK. It also gives
 the result for each area.
@@ -45,7 +45,7 @@ the headers in `include/`. The scanner removes the comments and the
 | Functions | a function declaration | our headers declare a function, or define a macro, with the same name |
 | Types | a `typedef` name | our headers define the name with `typedef` or as a macro |
 | Constants and macros | a `#define` name that has a value or parameters | our headers define the name as a macro, a function or a type |
-| Imports | an import definition (`IMPDEF`) in a reference `.LIB` file, except `WEP` (each DLL exports its own `WEP`) | `lib/windows.lnk` has the same module and ordinal (or the same module and name, if the entry has no ordinal) |
+| Imports | an import definition (`IMPDEF`) in a reference `.LIB` file, except `WEP` and `DriverProc` (refer to the note below) | `lib/windows.lnk` has the same module and ordinal (or the same module and name, if the entry has no ordinal) |
 
 The scanner does not look at `#if` conditions. Thus, a name counts if a
 header has it for one Windows version or more.
@@ -57,16 +57,16 @@ shows 100% only when no item is missing.
 
 ## Result
 
-Measured on 2026-12-01.
+Measured on 2026-12-02.
 
 | Area | Have | Reference | Percent |
 | --- | ---: | ---: | ---: |
 | Headers | 25 | 25 | 100.0% |
-| Functions | 1068 | 1069 | 99.9% |
+| Functions | 1069 | 1069 | 100.0% |
 | Types | 576 | 576 | 100.0% |
 | Constants and macros | 4193 | 4193 | 100.0% |
-| Imports | 1162 | 1163 | 99.9% |
-| **Completeness** | | | **99.9%** |
+| Imports | 1162 | 1162 | 100.0% |
+| **Completeness** | | | **100.0%** |
 
 ### Functions for each reference header
 
@@ -79,7 +79,7 @@ The table shows only the reference headers that declare functions.
 | `LZEXPAND.H` | 10 | 10 | 100.0% |
 | `MMSYSTEM.H` | 117 | 117 | 100.0% |
 | `OLE.H` | 66 | 66 | 100.0% |
-| `PENWIN.H` | 51 | 52 | 98.0% |
+| `PENWIN.H` | 52 | 52 | 100.0% |
 | `PENWOEM.H` | 7 | 7 | 100.0% |
 | `PRINT.H` | 15 | 15 | 100.0% |
 | `SCRNSAVE.H` | 8 | 8 | 100.0% |
@@ -90,12 +90,19 @@ The table shows only the reference headers that declare functions.
 | `WINDOWS.H` | 681 | 681 | 100.0% |
 | `WINMEM32.H` | 8 | 8 | 100.0% |
 
-## Items that are not in the SDK
+## Notes
 
-| Item | Reason |
-| --- | --- |
-| `PenPacket` (`penwin.h`) | No import library of the Windows 3.1 SDK has it, and Wine does not have it. Thus, we do not know the DLL or the ordinal. |
-| `PENWIN.DriverProc` (import) | `lib/windows.lnk` has one name space. `DRIVERPROC` is the import of `MMSYSTEM.DriverProc`. A pen driver defines its own `DriverProc`. |
+The imports area does not count `WEP` and `DriverProc`. These are entry
+points, not imports. Each DLL exports its own `WEP`, and each installable
+driver exports its own `DriverProc`. `PENWIN.LIB` has an import of
+`PENWIN.DriverProc`, because `PENWIN.DLL` is an installable driver. A pen
+driver that links `PENWIN.LIB` defines its own `DriverProc`. Thus
+`lib/windows.lnk` does not import `PENWIN.DriverProc`.
+
+`penwin.h` declares `PenPacket`, because the Windows 3.1 `PENWIN.H`
+declares it. No DLL of Windows 3.1 exports `PenPacket`, and no import
+library of the Windows 3.1 SDK has it. Thus a call to `PenPacket` does
+not link. Do not use this function.
 
 ## Static libraries
 

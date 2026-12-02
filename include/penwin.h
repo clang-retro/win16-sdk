@@ -1771,6 +1771,10 @@ typedef struct tagRECTL {
   BOOL WINAPI EndPenCollection(REC);
   REC WINAPI GetPenHwData(LPPOINT,LPVOID,int,UINT,LPSTROKEINFO);
   REC WINAPI GetPenHwEventData(UINT,UINT,LPPOINT,LPVOID,int,LPSTROKEINFO);
+  /* The Windows 3.1 SDK declares PenPacket, but no DLL of Windows 3.1
+     exports it. Thus no import library has it, and a call to it does not
+     link. */
+  VOID WINAPI PenPacket(VOID);
   BOOL WINAPI SetPenHook(HKP,LPFNRAWHOOK);
   VOID WINAPI UpdatePenInfo(LPPENINFO);
 #endif
