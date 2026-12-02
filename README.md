@@ -3,7 +3,7 @@
 [![built with clang-retro](https://clang-retro.github.io/assets/brand/badges/built-with.svg)](https://clang-retro.github.io/)
 [![target: Win16](https://clang-retro.github.io/assets/brand/badges/win16.svg)](https://clang-retro.github.io/win16-sdk/)
 
-Completeness: 99.9% ([how we measure it](docs/completeness.md))
+Completeness: 100% ([how we measure it](docs/completeness.md))
 
 The 16-bit Windows SDK lets you make programs and DLLs for Windows 1.x to
 3.x with `clang --target=i8086-pc-win16` from
