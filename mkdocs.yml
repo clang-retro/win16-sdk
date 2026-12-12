@@ -23,6 +23,7 @@ extra:
 
 nav:
   - "Home": index.md
+  - "Installing": install.md
   - "Using the SDK": using.md
   - "Windows versions": versions.md
   - "Headers": headers.md
