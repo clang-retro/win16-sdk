@@ -24,6 +24,7 @@ extra:
 nav:
   - "Home": index.md
   - "Installing": install.md
+  - "Start a CMake project": cmake.md
   - "Using the SDK": using.md
   - "Windows versions": versions.md
   - "Headers": headers.md
