@@ -3,7 +3,7 @@
 
 Reads Wine's .spec files for the 16-bit system DLLs (dlls/<dll>/<dll>.spec
 in the Wine source tree, which lists every entry point with its ordinal)
-and prints one wlink directive per entry:
+and prints one linker directive (Watcom form) per entry:
 
     import MESSAGEBOX USER.1
 

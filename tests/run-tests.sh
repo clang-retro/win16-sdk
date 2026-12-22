@@ -5,7 +5,7 @@
 #
 #   BIN      directory with clang
 #   SYSROOT  DOS sysroot with the Windows libraries (build-sysroot.sh)
-#   LD       wlink or JWlink (default: found by clang on its own path)
+#   LD       the linker, for --ld-path (default: omf-ld, next to clang)
 #   WINE     wine (default: wine on PATH); WINEPREFIX as usual
 #   MODELS   memory models (default: small medium compact large)
 #   OPTS     optimization levels (default: O0 Os O2)

@@ -4,7 +4,7 @@ The tests run in Wine (with 16-bit support, as in the 32-bit or WoW64
 builds):
 
 ```sh
-BIN=~/llvm-build/bin SYSROOT=$PWD/sysroot LD=/path/to/jwlink \
+BIN=~/llvm-build/bin SYSROOT=$PWD/sysroot \
 DOS_SDK=~/dos-sdk sh tests/run-tests.sh
 ```
 
