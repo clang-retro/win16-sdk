@@ -5,7 +5,7 @@
     clang --target=i8086-pc-win16 app.c -Wl,@mydll.lnk
 
 Reads the NE file's resident and nonresident name tables and prints one
-wlink directive per exported name, by ordinal:
+linker directive (Watcom form) per exported name, by ordinal:
 
     import ADDNUMBERS MYDLL.2
 """

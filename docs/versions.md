@@ -28,16 +28,15 @@ frames on the stack. So for these versions:
 - Code segments are fixed, so they never move, and so are data segments in
   the compact and large models and in DLLs, where far pointers or code
   hold the data segment's address. clang asks the linker for this
-  explicitly, although JWlink and wlink make a program's segments fixed
-  unless told otherwise; a `-Wl,segment` directive that makes code
-  moveable breaks real mode.
+  explicitly, although omf-ld and wlink make a program's segments fixed
+  unless told otherwise; a `segment` directive that makes code moveable
+  breaks real mode.
 - Every far call is a single far-pointer relocation (also in the other
   targets), which real-mode Windows points at a thunk that loads the
   target's segment if it was discarded.
-- A program lists only the modules it imports from. (JWlink used to list
-  every module named in `windows.lnk`, so every program needed SHELL,
-  TOOLHELP, MMSYSTEM and the other Windows 3.1 DLLs to load. This needs
-  the fix in clang-retro/jwlink#3.)
+- A program lists only the modules it imports from. It does not need
+  SHELL, TOOLHELP, MMSYSTEM or the other Windows 3.1 DLLs that
+  `windows.lnk` names, unless it calls them.
 - Before Windows 3.0, Windows loads an imported module from `MODULE.EXE`,
   not `MODULE.DLL`, so name a DLL for Windows 1.x and 2.x `MYLIB.EXE`
   (`clang -shared ... -o MYLIB.EXE`).
