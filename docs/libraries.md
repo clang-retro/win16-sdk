@@ -10,7 +10,7 @@ your program. This SDK has these static libraries:
 | `lib/win16/<model>/scrnsave.lib` | `scrnsave.h` | `WinMain`, `DefScreenSaverProc`, `DlgChangePassword`, `DlgGetPassword`, `DlgInvalidPassword`, `HelpMessageFilterHookFunction` |
 | `lib/win16/libw.lib` | `windows.h` | the Windows Profiler: `ProfInsChk`, `ProfSetup`, `ProfSampRate`, `ProfStart`, `ProfStop`, `ProfClear`, `ProfFlush`, `ProfFinish` |
 | `lib/win16/ver.lib` | `ver.h` | `GetWindowsDir`, `GetSystemDir` |
-| `lib/win16/vbapi.lib` | `vbapi.h` | the Visual Basic custom control API (see [Headers](headers.md)) |
+| `lib/win16/vbapi.lib` | `vbapi.h` | the Visual Basic custom control API (refer to [Headers](headers.md)) |
 
 The paths are in the sysroot. `libw.lib` and `ver.lib` are for all memory
 models, because their functions are far and use far pointers only.
