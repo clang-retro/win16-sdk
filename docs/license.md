@@ -13,4 +13,4 @@ The sysroots it builds also hold picolibc and LLVM, each under its own
 license; [NOTICE.md](../NOTICE.md) lists them.
 
 Each contributor keeps the copyright in their own work and contributes
-it under the same license; see [CONTRIBUTING.md](../CONTRIBUTING.md).
+it under the same license; refer to [CONTRIBUTING.md](../CONTRIBUTING.md).

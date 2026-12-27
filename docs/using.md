@@ -16,7 +16,7 @@ clang --target=i8086-pc-win16 -mcmodel=large --sysroot=<sysroot> -Os \
   programs (standard output is wherever Windows sends it; under Wine, the
   terminal). `malloc` takes memory from Windows (`GlobalAlloc` in compact
   and large, `LocalAlloc` in DGROUP otherwise).
-- The headers (see [Headers](headers.md#headers)) declare the Windows 3.1 API.
+- The headers (refer to [Headers](headers.md#headers)) declare the Windows 3.1 API.
   Every function of the Windows 3.1 DLLs is in `lib/win16/windows.lnk`
   (generated from Wine's `.spec` files by `tools/gen-win16-imports.py`,
   with the functions Wine has only as stubs), which clang passes to the
